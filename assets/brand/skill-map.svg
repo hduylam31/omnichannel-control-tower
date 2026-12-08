@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="540" viewBox="0 0 1200 540" role="img" aria-labelledby="map-title map-desc" font-family="Arial, Helvetica, sans-serif">
+  <title id="map-title">Bản đồ 16 skill của Omnichannel Control Tower</title>
+  <desc id="map-desc">Sáu nhóm công việc và các skill thuộc từng nhóm.</desc>
+  <rect width="1200" height="540" fill="#FFFFFF"/>
+  <text x="24" y="44" font-size="24" font-weight="700" fill="#0C1932">Bản đồ skill</text>
+  <rect x="24" y="72" width="1152" height="444" rx="8" fill="#F5FAFF" stroke="#2466DB" stroke-width="1"/>
+  <text x="40" y="104" font-size="16" font-weight="700" fill="#2466DB">Omnichannel Control Tower · 16 skill</text>
+
+  <rect x="40" y="124" width="360" height="160" rx="8" fill="#FFFFFF" stroke="#C9D8EE" stroke-width="1"/>
+  <text x="56" y="156" font-size="16" font-weight="700" fill="#0C1932">1 · Cấp quyền và kết nối kênh</text>
+  <rect x="56" y="180" width="8" height="8" fill="#2466DB"/><text x="76" y="188" font-size="14" fill="#0C1932">app-registration-setup</text>
+  <rect x="56" y="208" width="8" height="8" fill="#2466DB"/><text x="76" y="216" font-size="14" fill="#0C1932">tiktok-connect</text>
+
+  <rect x="416" y="124" width="360" height="160" rx="8" fill="#FFFFFF" stroke="#C9D8EE" stroke-width="1"/>
+  <text x="432" y="156" font-size="16" font-weight="700" fill="#0C1932">2 · Dữ liệu, quy tắc số, nguyên nhân</text>
+  <rect x="432" y="180" width="8" height="8" fill="#2466DB"/><text x="452" y="188" font-size="14" fill="#0C1932">data-freshness</text>
+  <rect x="432" y="208" width="8" height="8" fill="#2466DB"/><text x="452" y="216" font-size="14" fill="#0C1932">channel-data-rules</text>
+  <rect x="432" y="236" width="8" height="8" fill="#2466DB"/><text x="452" y="244" font-size="14" fill="#0C1932">channel-analytics</text>
+
+  <rect x="792" y="124" width="360" height="160" rx="8" fill="#FFFFFF" stroke="#C9D8EE" stroke-width="1"/>
+  <text x="808" y="156" font-size="16" font-weight="700" fill="#0C1932">3 · Meta Ads và báo cáo tuần</text>
+  <rect x="808" y="180" width="8" height="8" fill="#2466DB"/><text x="828" y="188" font-size="14" fill="#0C1932">meta-ads-expert</text>
+  <rect x="808" y="208" width="8" height="8" fill="#2466DB"/><text x="828" y="216" font-size="14" fill="#0C1932">meta-ads-audit</text>
+  <rect x="808" y="236" width="8" height="8" fill="#2466DB"/><text x="828" y="244" font-size="14" fill="#0C1932">meta-weekly</text>
+
+  <rect x="40" y="300" width="360" height="192" rx="8" fill="#FFFFFF" stroke="#C9D8EE" stroke-width="1"/>
+  <text x="56" y="332" font-size="16" font-weight="700" fill="#0C1932">4 · TikTok Shop, Ads và nội dung</text>
+  <rect x="56" y="356" width="8" height="8" fill="#2466DB"/><text x="76" y="364" font-size="14" fill="#0C1932">tiktok-shop-analyst</text>
+  <rect x="56" y="384" width="8" height="8" fill="#2466DB"/><text x="76" y="392" font-size="14" fill="#0C1932">tiktok-ads-analyst</text>
+  <rect x="56" y="412" width="8" height="8" fill="#2466DB"/><text x="76" y="420" font-size="14" fill="#0C1932">tiktok-ads-audit</text>
+  <rect x="56" y="440" width="8" height="8" fill="#2466DB"/><text x="76" y="448" font-size="14" fill="#0C1932">tiktok-channel-insights</text>
+
+  <rect x="416" y="300" width="360" height="192" rx="8" fill="#FFFFFF" stroke="#C9D8EE" stroke-width="1"/>
+  <text x="432" y="332" font-size="16" font-weight="700" fill="#0C1932">5 · Shopee và liên kênh</text>
+  <rect x="432" y="356" width="8" height="8" fill="#2466DB"/><text x="452" y="364" font-size="14" fill="#0C1932">shopee-analyst</text>
+  <rect x="432" y="384" width="8" height="8" fill="#2466DB"/><text x="452" y="392" font-size="14" fill="#0C1932">weekly-overview</text>
+
+  <rect x="792" y="300" width="360" height="192" rx="8" fill="#FFFFFF" stroke="#C9D8EE" stroke-width="1"/>
+  <text x="808" y="332" font-size="16" font-weight="700" fill="#0C1932">6 · KPI và trình bày kết quả</text>
+  <rect x="808" y="356" width="8" height="8" fill="#2466DB"/><text x="828" y="364" font-size="14" fill="#0C1932">kpi-dashboards</text>
+  <rect x="808" y="384" width="8" height="8" fill="#2466DB"/><text x="828" y="392" font-size="14" fill="#0C1932">present-results</text>
+</svg>

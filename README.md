@@ -12,6 +12,8 @@
 
 Plugin Claude bằng tiếng Việt phục vụ phân tích kênh bán và quảng cáo. Bản `1.0.0-outsource` gồm 16 skill, 3 agent, script dựng dashboard HTML và mẫu biểu đồ.
 
+<p align="center"><img src="assets/brand/skill-map.svg" alt="Bản đồ 16 skill theo 6 nhóm" width="100%"></p>
+
 | Công việc | Skill |
 |---|---|
 | Cấp quyền ứng dụng, kết nối kênh | `app-registration-setup`, `tiktok-connect` |
