@@ -12,7 +12,7 @@
 
 A Claude plugin for analyzing sales and advertising channels. Version `1.0.0-outsource` includes 16 skills, 3 agents, an HTML dashboard generation script, and chart templates.
 
-<p align="center"><img src="assets/brand/skill-map.svg" alt="Map of the 16 skills organized into 6 groups" width="100%"></p>
+<p align="center"><img src="assets/brand/skill-map.svg" alt="Map of the 16 skills and 3 agents, and how they relate" width="100%"></p>
 
 | Task | Skills |
 |---|---|
@@ -25,7 +25,14 @@ A Claude plugin for analyzing sales and advertising channels. Version `1.0.0-out
 
 Three agents handle multistep questions for their respective channels: `meta-analyst`, `tiktok-shop-agent`, and `tiktok-ads-agent`. The `references/` directories contain metric dictionaries, two audit checklists, and HTML templates. The `scripts/dashboard.mjs` script builds a dashboard from a JSON specification as described in the `present-results` skill.
 
+## How a question is answered
+
+<p align="center"><img src="assets/brand/question-sequence.svg" alt="Sequence: a question goes through a skill and MCP tools, then comes back as a report" width="100%"></p>
+
 ## Install with Claude Code
+
+<p align="center"><img src="assets/brand/setup-flow.svg" alt="Setup flow: from app registration to the first question" width="100%"></p>
+
 
 1. Extract or copy the entire plugin directory, including `.claude-plugin/` and `.mcp.json`.
 2. In `.mcp.json`, replace `<YOUR_MCP_DOMAIN>` with the domain of the backend that serves the HTTPS `/mcp` endpoint. Keep the server name `omnichannel` to match the skills. The `tiktok-organic-social` server is a separate connection that the TikTok channel owner authorizes when needed.
