@@ -1,18 +1,18 @@
-<p align="center"><img src="assets/brand/readme-banner.svg" alt="Omnichannel Control Tower" width="100%"></p>
+<p align="center"><img src="assets/brand/readme-banner.svg?v=2" alt="Omnichannel Control Tower" width="100%"></p>
 
-# <img src="logo.png" alt="W4" width="44" align="absmiddle"> Omnichannel Control Tower
+# <img src="logo.png?v=2" alt="W4" width="44" align="absmiddle"> Omnichannel Control Tower
 
 ![Commercial license](https://img.shields.io/badge/license-commercial-2466DB) ![Version 1.0.0-outsource](https://img.shields.io/badge/version-1.0.0--outsource-193D77) ![16 skills](https://img.shields.io/badge/skill-16-2466DB) ![3 agents](https://img.shields.io/badge/agent-3-193D77)
 
 ## Architecture
 
-<p align="center"><img src="assets/brand/architecture-diagram.svg" alt="Architecture: data sources, MCP backend, plugin, and outputs" width="100%"></p>
+<p align="center"><img src="assets/brand/architecture-diagram.svg?v=2" alt="Architecture: data sources, MCP backend, plugin, and outputs" width="100%"></p>
 
 ## Outsource v1 edition
 
 A Claude plugin for analyzing sales and advertising channels. Version `1.0.0-outsource` includes 16 skills, 3 agents, an HTML dashboard generation script, and chart templates.
 
-<p align="center"><img src="assets/brand/skill-map.svg" alt="Map of the 16 skills and 3 agents, and how they relate" width="100%"></p>
+<p align="center"><img src="assets/brand/skill-map.svg?v=2" alt="Map of the 16 skills and 3 agents, and how they relate" width="100%"></p>
 
 | Task | Skills |
 |---|---|
@@ -27,11 +27,11 @@ Three agents handle multistep questions for their respective channels: `meta-ana
 
 ## How a question is answered
 
-<p align="center"><img src="assets/brand/question-sequence.svg" alt="Sequence: a question goes through a skill and MCP tools, then comes back as a report" width="100%"></p>
+<p align="center"><img src="assets/brand/question-sequence.svg?v=2" alt="Sequence: a question goes through a skill and MCP tools, then comes back as a report" width="100%"></p>
 
 ## Install with Claude Code
 
-<p align="center"><img src="assets/brand/setup-flow.svg" alt="Setup flow: from app registration to the first question" width="100%"></p>
+<p align="center"><img src="assets/brand/setup-flow.svg?v=2" alt="Setup flow: from app registration to the first question" width="100%"></p>
 
 
 1. Extract or copy the entire plugin directory, including `.claude-plugin/` and `.mcp.json`.
