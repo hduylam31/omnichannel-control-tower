@@ -1,0 +1,1 @@
+![License thương mại](https://img.shields.io/badge/license-commercial-2466DB) ![Phiên bản 1.0.0-outsource](https://img.shields.io/badge/version-1.0.0--outsource-193D77) ![16 skill](https://img.shields.io/badge/skill-16-2466DB) ![3 agent](https://img.shields.io/badge/agent-3-193D77)

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "omnichannel": {
+      "type": "http",
+      "url": "https://<MCP_DOMAIN_CUA_BAN>/mcp"
+    },
+    "tiktok-organic-social": {
+      "type": "http",
+      "url": "https://business-api.tiktok.com/open_mcp/tt-ads-mcp-organic-social"
+    }
+  }
+}

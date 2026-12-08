@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="270" viewBox="0 0 1000 270" role="img" aria-labelledby="title" font-family="Arial, Helvetica, sans-serif">
+  <title id="title">Kiến trúc Omnichannel Control Tower</title>
+  <rect width="1000" height="270" rx="18" fill="#0C1932"/>
+  <text x="24" y="44" font-size="25" fill="#F5FAFF" font-weight="700">Luồng dữ liệu liên kênh</text>
+  <g>
+    <rect x="24" y="70" width="171" height="174" rx="12" fill="#132A4D" stroke="#365984"/>
+    <path d="M38 119h143" stroke="#527AB0"/>
+    <text x="38" y="103" font-size="18" fill="#91DAFF" font-weight="700">Nguồn dữ liệu</text>
+    <text x="38" y="148" font-size="16" fill="#F5FAFF">Meta Ads</text>
+    <text x="38" y="173" font-size="16" fill="#F5FAFF">TikTok Ads</text>
+    <text x="38" y="198" font-size="16" fill="#F5FAFF">TikTok Shop</text>
+    <text x="38" y="223" font-size="16" fill="#F5FAFF">Shopee</text>
+    <path d="M197 157h18m-6-6 6 6-6 6" fill="none" stroke="#91DAFF" stroke-width="2"/>
+  </g>
+  <g>
+    <rect x="221" y="70" width="228" height="174" rx="12" fill="#132A4D" stroke="#365984"/>
+    <path d="M235 119h200" stroke="#527AB0"/>
+    <text x="235" y="103" font-size="18" fill="#91DAFF" font-weight="700">MCP Backend</text>
+    <text x="235" y="148" font-size="16" fill="#F5FAFF">tự triển khai /</text>
+    <text x="235" y="173" font-size="16" fill="#F5FAFF">do đơn vị tích hợp cung cấp</text>
+    <path d="M451 157h18m-6-6 6 6-6 6" fill="none" stroke="#91DAFF" stroke-width="2"/>
+  </g>
+  <g>
+    <rect x="475" y="70" width="283" height="174" rx="12" fill="#193D77" stroke="#365984"/>
+    <path d="M489 119h255" stroke="#527AB0"/>
+    <text x="489" y="103" font-size="18" fill="#91DAFF" font-weight="700">Omnichannel Control Tower</text>
+    <text x="489" y="148" font-size="16" fill="#F5FAFF">16 skill</text>
+    <text x="489" y="173" font-size="16" fill="#F5FAFF">3 agent</text>
+    <text x="489" y="198" font-size="16" fill="#F5FAFF">Dashboard script</text>
+    <text x="489" y="223" font-size="16" fill="#F5FAFF">scripts/dashboard.mjs</text>
+    <path d="M760 157h18m-6-6 6 6-6 6" fill="none" stroke="#91DAFF" stroke-width="2"/>
+  </g>
+  <g>
+    <rect x="784" y="70" width="192" height="174" rx="12" fill="#132A4D" stroke="#365984"/>
+    <path d="M798 119h164" stroke="#527AB0"/>
+    <text x="798" y="103" font-size="18" fill="#91DAFF" font-weight="700">Đầu ra</text>
+    <text x="798" y="148" font-size="16" fill="#F5FAFF">Claude Code</text>
+    <text x="798" y="173" font-size="16" fill="#F5FAFF">Claude Desktop</text>
+    <text x="798" y="198" font-size="16" fill="#F5FAFF">claude.ai</text>
+    <text x="798" y="223" font-size="16" fill="#F5FAFF">Dashboard HTML</text>
+    
+  </g>
+</svg>

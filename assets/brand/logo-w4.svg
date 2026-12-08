@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title" font-family="Arial, Helvetica, sans-serif">
+  <title id="title">W4</title>
+  <defs>
+    <linearGradient id="blue" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#478FFF"/><stop offset="0.52" stop-color="#2466DB"/><stop offset="1" stop-color="#163A85"/></linearGradient>
+    <clipPath id="tile"><rect width="256" height="256" rx="44"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="256" height="256" fill="url(#blue)"/>
+    <path d="M0 162 162 0H0Z" fill="#91DAFF" opacity=".22"/>
+    <path d="m0 228 87-87 80 80 89-89v124H0Z" fill="#112C64" opacity=".52"/>
+    <path d="m0 186 42-42m164-94 39-39" stroke="#91DAFF" stroke-width="3"/>
+    <g transform="translate(17 80)" fill="#F5FAFF">
+      <path d="M0 0h23l13 61L55 9h20l12 52 19-61h24L96 97H74L62 47 44 97H22Z"/>
+      <path fill-rule="evenodd" d="M175 0h25v59h19v20h-19v18h-24V79h-55V61Zm1 27-28 32h28Z"/>
+    </g>
+  </g>
+</svg>
