@@ -1,33 +1,33 @@
 ---
 name: "meta-weekly"
-description: "Báo cáo Meta Ads hằng tuần: đo lường, hiệu quả theo nhóm tài khoản, phễu, tệp đối tượng, việc cần làm. Chỉ chạy khi người dùng gõ lệnh này hoặc yêu cầu rõ báo cáo Meta tuần; câu hỏi lẻ về Meta để skill meta-ads-expert trả lời."
-argument-hint: "[khoảng ngày, mặc định 7 ngày gần nhất đã ổn định số]"
+description: "Weekly Meta Ads report covering measurement, performance by account group, funnel, audiences, and actions. Run only when the user invokes this command or explicitly requests a weekly Meta report. Use the meta-ads-expert skill for individual Meta questions."
+argument-hint: "[date range, defaults to the most recent 7 days with stable figures]"
 disable-model-invocation: true
 ---
 
-# Báo cáo Meta hằng tuần
+# Weekly Meta report
 
-Khoảng ngày: đọc từ phần người dùng gõ sau lệnh (`$ARGUMENTS`). Nhận `YYYY-MM-DD YYYY-MM-DD`, `DD/MM/YYYY DD/MM/YYYY`, `7d`, `30d`, `tuần trước`, `tháng 9`… và đổi sang `from`/`to` dạng `YYYY-MM-DD` giờ Việt Nam. Không có thì dùng mặc định 7 ngày gần nhất. Nếu khoảng chạm 7 ngày cuối thì nhắc là số mua còn tăng.
+Read the date range from the text after the command (`$ARGUMENTS`). Accept `YYYY-MM-DD YYYY-MM-DD`, `DD/MM/YYYY DD/MM/YYYY`, `7d`, `30d`, `last week`, `month 9`, and similar inputs. Convert them to `from`/`to` in `YYYY-MM-DD` format in Vietnam time. Default to the last 7 days. If the range overlaps the last 7 days, note that purchase counts can still rise.
 
-Giao cho agent `meta-analyst` nếu có, hoặc tự làm theo skill `meta-ads-expert`:
+Delegate to the `meta-analyst` agent if available, or follow the `meta-ads-expert` skill directly:
 
 1. `data_freshness`.
-2. `meta_measurement_check` level `account`, kèm so với kỳ trước cùng độ dài.
-3. `meta_ads_performance` level `campaign`, sort `spend`, `limit: 20`.
-4. `meta_funnel` level `campaign`, `limit: 15`.
-5. `meta_audience` với `age_gender` và `placement`.
+2. `meta_measurement_check` at level `account`, with a comparison to the previous period of equal length.
+3. `meta_ads_performance` at level `campaign`, sort `spend`, `limit: 20`.
+4. `meta_funnel` at level `campaign`, `limit: 15`.
+5. `meta_audience` with `age_gender` and `placement`.
 
-Báo cáo gồm:
-1. **Tóm tắt điều hành:** 5 gạch đầu dòng.
-2. **Đo lường:** nguồn của lượt mua, các con số không được dùng để so.
-3. **Hiệu quả theo nhóm** (brand, <NHOM_CUA_HANG>, <NHOM_ONLINE>, <NHOM_SAN>), mỗi nhóm chấm bằng chỉ số đúng mục tiêu.
-4. **Phễu và Messenger.**
-5. **Tệp khách và vị trí hiển thị.**
-6. **Việc cần làm tuần tới:** tắt, giảm, tăng, thay nội dung, sửa đo lường; ghi rõ ngưỡng tạm đang dùng.
-7. **Giới hạn của số.**
+Include these sections:
+1. **Executive summary** in 5 bullets.
+2. **Measurement**, including purchase sources and figures that cannot be used for comparison.
+3. **Performance by group** (brand, <STORE_GROUP>, <ONLINE_GROUP>, <MARKETPLACE_GROUP>), using metrics appropriate to each group's objective.
+4. **Funnel and Messenger.**
+5. **Audiences and placements.**
+6. **Actions for next week**, including what to turn off, reduce, increase, replace in creative, or fix in measurement. State the provisional thresholds in use.
+7. **Data limitations.**
 
-Trình bày theo skill `present-results`: Claude Code thì dựng dashboard "Meta tuần" theo công thức trong `kpi-dashboards`; Claude thường thì dựng artifact từ mẫu, chọn biểu đồ theo mục "Biểu đồ cho câu trả lời Meta" của `meta-ads-expert`. Trong câu trả lời vẫn tóm tắt bằng chữ.
+Follow the `present-results` skill. In Claude Code, build a "Weekly Meta" dashboard using the recipe in `kpi-dashboards`. In regular Claude, build an artifact from the template and choose charts using the "Charts for Meta responses" section of `meta-ads-expert`. Still provide a text summary in the response.
 
-Nếu người dùng muốn file thì xuất Excel hoặc Word bằng skill tương ứng nếu có.
+If the user requests a file, export to Excel or Word using the corresponding skill when available.
 
-Bước cuối, mời đánh giá theo mục 8 của skill `channel-data-rules`: kết quả tool nào trong lần chạy này có `csat.due` thì mời với `trigger: "sessions"`; không có `due` mà có `csat.eligible` thì mời với `trigger: "after_report"`; không có khối `csat` thì thôi.
+As the final step, invite feedback according to section 8 of the `channel-data-rules` skill. If any tool result in this run includes `csat.due`, use `trigger: "sessions"`. If there is no `due` but a result includes `csat.eligible`, use `trigger: "after_report"`. If there is no `csat` block, skip the invitation.

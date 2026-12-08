@@ -2,7 +2,7 @@
   "name": "omnichannel-control-tower",
   "displayName": "Omnichannel Control Tower",
   "version": "1.0.0-outsource",
-  "description": "Trung tâm điều hành kênh bán và quảng cáo: đọc số TikTok Shop, Shopee, Meta Ads, TikTok Ads qua MCP omnichannel; skill chuyên gia từng kênh, kiểm tra sức khoẻ tài khoản, báo cáo tuần, agent phân tích, biểu đồ và dashboard",
+  "description": "Sales and advertising control tower for analyzing TikTok Shop, Shopee, Meta Ads, and TikTok Ads metrics through the omnichannel MCP server. Includes channel-specific expert skills, account health checks, weekly reports, analytics agents, charts, and dashboards.",
   "author": {
     "name": "Water4"
   },

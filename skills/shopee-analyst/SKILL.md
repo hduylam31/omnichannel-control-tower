@@ -1,218 +1,220 @@
 ---
 name: "shopee-analyst"
-description: "Phân tích Shopee của <TEN_CONG_TY> (<TEN_SHOP_1>, <TEN_SHOP_2>) qua MCP omnichannel: đơn hàng (shopee_orders_overview, shopee_top_products, shopee_cancellations_returns), đánh giá (shopee_reviews), tiền về và phí sàn (shopee_settlement_summary), trả hàng và hoàn tiền (shopee_returns), sản phẩm và tồn kho (shopee_inventory), sức khoẻ shop (shopee_shop_health), khuyến mãi (shopee_promotions), affiliate Shopee (shopee_affiliate), quảng cáo Shopee Ads (shopee_ads_performance), xuất file đánh giá, đơn hàng (data_export). Dùng khi người dùng hỏi về Shopee: bán thế nào, shop nào tăng giảm, mẫu nào bán chạy, vì sao huỷ hay trả nhiều, phí sàn bao nhiêu, tiền về bao nhiêu, mẫu nào sắp hết hàng, shop có bị phạt không, voucher hay flash sale nào hiệu quả, affiliate hay Live/Video nào ra đơn, hoa hồng affiliate bao nhiêu, Shopee Ads tiêu bao nhiêu, ROAS, chiến dịch nào đốt tiền, khách chê gì; kể cả câu ngắn như \"Shopee tuần này sao\", \"<TEN_SHOP_2> bán được bao nhiêu\"."
+description: "Analyze <COMPANY_NAME>'s Shopee shops (<SHOP_NAME_1>, <SHOP_NAME_2>) through omnichannel MCP: orders (shopee_orders_overview, shopee_top_products, shopee_cancellations_returns), reviews (shopee_reviews), payouts and marketplace fees (shopee_settlement_summary), returns and refunds (shopee_returns), products and stock (shopee_inventory), shop health (shopee_shop_health), promotions (shopee_promotions), Shopee affiliate (shopee_affiliate), Shopee Ads (shopee_ads_performance), and review and order exports (data_export). Use for questions about Shopee sales, which shops grew or declined, best-selling items, reasons for high cancellations or returns, fees, payouts, low stock, shop penalties, voucher or flash sale performance, affiliates or Live/Video content that generates orders, affiliate commissions, Shopee Ads spend and ROAS, wasteful campaigns, or customer complaints. Includes short questions such as \"How is Shopee doing this week?\" and \"How much did <SHOP_NAME_2> sell?\"."
 ---
 
-# Phân tích Shopee cho <TEN_CONG_TY>
+# Shopee analytics for <COMPANY_NAME>
 
-## Hai shop
+## Two shops
 
-| `shop` | Tên | shop_id |
+| `shop` | Name | shop_id |
 |---|---|---|
-| `<MA_SHOP_1>` | <TEN_SHOP_1> (shop chính) | <SHOP_ID_1> |
-| `<MA_SHOP_2>` | <TEN_SHOP_2> | <SHOP_ID_2> |
+| `<SHOP_CODE_1>` | <SHOP_NAME_1> (main shop) | <SHOP_ID_1> |
+| `<SHOP_CODE_2>` | <SHOP_NAME_2> | <SHOP_ID_2> |
 
-Không truyền `shop` (hoặc `all`) là cộng cả hai shop; kết quả vẫn có `by_shop` để so từng shop. Người dùng nói "Shopee" chung chung thì trả lời cả hai shop và tách số từng shop.
+Omitting `shop` or using `all` aggregates both shops. Results still include `by_shop` for comparisons. When the user says "Shopee" generally, report both shops and break out their figures.
 
-## Đọc độ phủ trước khi nói số
+## Check coverage before reporting figures
 
-backend MCP đang kéo bù Shopee theo từng đợt, nên có những khoảng ngày chưa đủ đơn. Mỗi tool đơn hàng trả `coverage`:
+The MCP backend is backfilling Shopee data in batches, so some date ranges have incomplete order data. Each order tool returns `coverage`:
 
-- `complete_ranges`: các khoảng ngày (theo ngày tạo đơn) đã kéo đủ. Chỉ kết luận trên các ngày này.
-- `incomplete_ranges`: các ngày còn thiếu đơn. Số của các ngày này thấp hơn thực tế; đừng gọi là "giảm".
-- Khi `compare_previous` cho `comparable: false`, không nêu % tăng giảm như một kết luận. Nói rõ kỳ nào chưa đủ, rồi đề nghị so hai kỳ cùng nằm trong `complete_ranges`.
+- `complete_ranges`: ranges with all orders fetched (by order creation date). Draw conclusions only for these dates.
+- `incomplete_ranges`: dates with missing orders. Their figures understate actual results, so avoid calling them a decline.
+- If `compare_previous` returns `comparable: false`, avoid drawing a conclusion from the percentage change. State which period is incomplete and suggest comparing two periods within `complete_ranges`.
 
-Nếu người dùng hỏi đúng khoảng chưa đủ, trả lời thẳng: "Shopee chưa có đủ đơn cho <khoảng>, backend MCP đang kéo bù", rồi đưa khoảng gần nhất đã đủ.
+If the user asks about an incomplete range, say "Shopee order data is incomplete for <date range>. The MCP backend is backfilling it." Then give the latest complete range.
 
-Khi so cùng kỳ, so theo quý hoặc từ đầu năm, luôn đọc `coverage` của lần gọi để xác định phần dữ liệu đầy đủ.
+For prior-year, quarterly, or year-to-date comparisons, always check `coverage` from the call to identify the complete data.
 
-## Đánh giá: có số theo `data_from`
+## Reviews are available from `data_from`
 
-- Kiểm tra lịch đồng bộ và `data_from` trong `shopee_reviews`. Nếu kỳ hỏi bắt đầu sớm hơn thì nêu ngày bắt đầu có dữ liệu và tránh so với kỳ thiếu dữ liệu.
-- Đánh giá của ngày gần nhất có thể chưa đủ vì job chạy mỗi ngày một lượt; xem `last_pulled_at_vn`.
-- `replied_pct` gần 100% nhiều khả năng do phản hồi tự động theo mẫu. Xem `distinct_reply_texts`: số này rất nhỏ so với số đánh giá đã phản hồi thì không khen "shop phản hồi đầy đủ". Với đánh giá xấu, đọc `reply_text` để xem shop đã trả lời đúng ý chê chưa.
-- `shopee_reviews` không trả tên tài khoản người đánh giá và cắt nội dung (500 ký tự đánh giá, 300 ký tự phản hồi), tối đa 200 dòng. Cần toàn bộ đánh giá nguyên văn thì dùng `data_export` (mục "Xuất file" dưới đây). Tên tài khoản người đánh giá chỉ xuất được cho tài khoản được cấp quyền dữ liệu cá nhân; không hứa với người khác. Muốn theo dõi một đánh giá thì dùng `order_sn` và nội dung đánh giá.
+- Check the sync schedule and `data_from` in `shopee_reviews`. If the requested period starts earlier, give the date data begins and avoid comparing against incomplete periods.
+- The latest day's reviews may be incomplete because the job runs once a day. Check `last_pulled_at_vn`.
+- `replied_pct` close to 100% likely reflects automated templated replies. Check `distinct_reply_texts`. If it is very small relative to the number of reviews with a reply, avoid praising the shop for "responding to all reviews". For negative reviews, read `reply_text` to see whether the shop addressed the actual complaint.
+- `shopee_reviews` omits reviewer usernames and truncates text (500 characters for reviews and 300 for replies), with a maximum of 200 rows. Use `data_export` for all reviews in full (see "File export" below). Reviewer usernames can be exported only by accounts with personal data permissions. Avoid promising access to others. To track one review, use `order_sn` and the review text.
 
-## Tiền về, trả hàng, tồn kho, sức khoẻ shop, khuyến mãi: có theo `data_from`
+## Payouts, returns, stock, shop health, and promotions are available from `data_from`
 
-- Kiểm tra lịch đồng bộ và phạm vi của từng nhóm. Tool trả `available: false` khi backend chưa có dữ liệu cho nhóm đó. Báo chưa có số và tránh diễn giải thành 0.
-- Kỳ hỏi bắt đầu trước ngày có dữ liệu thì tool cảnh báo kèm `data_from`; không so với kỳ trước mốc đó.
-- Tồn kho, trạng thái sản phẩm, sức khoẻ shop, trạng thái khuyến mãi là ảnh chụp tại lần kéo gần nhất, không phải lịch sử đầy đủ.
-- Không có tên, địa chỉ hay ảnh bằng chứng của người mua trong yêu cầu trả hàng; không hứa xem được.
+- Check each category's sync schedule and coverage. The tool returns `available: false` when the backend has no data for that category. Report the data as unavailable and avoid treating it as 0.
+- If the requested period starts before data is available, the tool warns and returns `data_from`. Avoid comparing with periods before that date.
+- Stock, product status, shop health, and promotion status are snapshots from the most recent pull. They do not provide complete histories.
+- Return requests omit buyer names, addresses, and evidence photos. Avoid offering to view them.
 
-## Affiliate (AMS): số của Shopee
+## Affiliate (AMS) figures come from Shopee
 
-- `shopee_affiliate` đọc số Shopee Affiliate Marketing Solution (app AMS riêng, job đồng bộ AMS mỗi ngày). `sales` là doanh số ước tính qua affiliate theo đơn xác nhận, `est_commission` là hoa hồng ước tính: không gọi là doanh thu, không cộng vào doanh thu <TEN_CONG_TY> hay vào số đơn `shopee_orders` (đơn affiliate đã nằm trong đó).
-- Số có tới hôm qua (Shopee cập nhật mỗi ngày) và còn đổi vài ngày; API chỉ trả 3 tháng lịch gần nhất. Nếu kỳ hỏi bắt đầu sớm hơn `data_from` thì tool cảnh báo, nói "chưa có số", không so với kỳ đó. `available: false` là chưa có số, không suy ra 0.
-- `channel` AllChannel = LiveStreaming + ShopeeVideo + SocialMedia: không cộng AllChannel với kênh con. Nội dung Live/Video không có hoa hồng theo nội dung.
-- Affiliate chỉ có tên hiển thị và username công khai trên Shopee; báo cáo chuyển đổi không có thông tin người mua (chỉ khách mới/cũ).
+- `shopee_affiliate` reads Shopee Affiliate Marketing Solution data (separate AMS app, daily AMS sync job). `sales` is estimated affiliate sales from confirmed orders and `est_commission` is estimated commission. Avoid calling these revenue or adding them to <COMPANY_NAME> revenue or `shopee_orders` (affiliate orders are already included there).
+- Data is available through yesterday (Shopee updates daily) and may change for several days. The API returns only the 3 most recent calendar months. If the requested period begins before `data_from`, the tool warns. Say that data is unavailable and avoid comparison with that period. `available: false` means unavailable, so do not infer 0.
+- `channel` AllChannel = LiveStreaming + ShopeeVideo + SocialMedia. Do not add AllChannel to its subchannels. Live/Video content has no content-level commissions.
+- Affiliate data includes only public Shopee display names and usernames. Conversion reports omit buyer information apart from new versus returning status.
 
-## Shopee Ads: số của Shopee, có theo `data_from`
+## Shopee Ads figures come from Shopee and start at `data_from`
 
-- `shopee_ads_performance` đọc số quảng cáo Shopee (tìm kiếm, khám phá, trả theo lượt bấm) qua app Ads riêng; job cấp shop chạy mỗi giờ, phần chiến dịch theo giờ và gợi ý chạy mỗi ngày. Kỳ hỏi bắt đầu trước `data_from` thì nói "chưa có số", không so với kỳ đó. `available: false` là chưa có số, không suy ra 0.
-- GMV quảng cáo là số Shopee Ads ghi nhận: `direct_gmv` là chính sản phẩm được quảng cáo, `broad_gmv` gồm cả sản phẩm khác của shop trong 7 ngày sau lượt bấm. Gọi là "GMV quảng cáo (Shopee Ads ghi nhận)", không gọi là doanh thu, không cộng vào doanh thu <TEN_CONG_TY> hay số đơn `shopee_orders`. ROAS = GMV quảng cáo / chi phí; mặc định nêu `broad_roas` và ghi rõ là broad.
-- **Tổng chi phí lấy ở cấp shop** (`totals`, `series` của view overview). Tổng các chiến dịch thường thấp hơn cấp shop. Kiểm tra xem báo cáo chi tiết có bao phủ GMV Max hay chưa. Tool trả `campaign_coverage` và cảnh báo kèm tỉ lệ của kỳ hỏi: không cộng các chiến dịch để ra tổng, nêu phần chênh khi nói về cơ cấu chiến dịch.
-- Chưa có GMV Max Shopee (Shopee chặn lượt gọi API). Trạng thái, ngân sách, cách đặt giá thầu của chiến dịch là ảnh chụp cấu hình mới nhất (`config_snapshot_date`), không phải trạng thái trong kỳ.
-- Số vài ngày gần nhất còn đổi vì đơn broad được ghi nhận trong 7 ngày sau lượt bấm; hôm nay chưa trọn ngày.
+- `shopee_ads_performance` reads Shopee ad data (search, discovery, and pay-per-click) via a separate Ads app. The shop-level job runs hourly, and hourly campaign detail and recommendations sync daily. If the requested period begins before `data_from`, report it as unavailable and avoid comparisons to that period. `available: false` means unavailable, so do not infer 0.
+- Ad GMV is what Shopee Ads attributes. `direct_gmv` is for the advertised product, while `broad_gmv` includes other products in the shop within 7 days after a click. Call it "Ad GMV (attributed by Shopee Ads)" and keep it separate from <COMPANY_NAME> revenue and `shopee_orders`. ROAS = ad GMV / cost. Report `broad_roas` by default and label it as broad.
+- **Get total cost at shop level** (`totals`, `series` in the overview view). Campaign totals are usually lower than the shop total. Check whether campaign detail covers GMV Max. The tool returns `campaign_coverage` and a warning with the share for the requested period. Avoid summing campaigns as a total and report the gap when discussing campaign mix.
+- Shopee GMV Max is unavailable because Shopee blocks the API request. Campaign status, budget, and bidding are from the latest configuration snapshot (`config_snapshot_date`). They do not represent historical status for the period.
+- The most recent days can still change because broad orders are attributed within 7 days after a click. Today's data is partial.
 
-## Câu hỏi và tool
+## Questions and tools
 
-| Câu hỏi | Gọi | Lưu ý khi trả lời |
+| Question | Tool call | Reporting notes |
 |---|---|---|
-| Shopee tuần này, tháng này thế nào; shop nào tăng giảm | `shopee_orders_overview` với `compare_previous: true`; tuần thì `granularity: "day"`, tháng thì `"week"` | Số chính: `order_count_not_cancelled`, `buyer_paid_amount`, `units_sold`, `cancel_pct`. Tách theo `by_shop`. Xem `comparable` trước khi nêu % |
-| Mẫu nào bán chạy | `shopee_top_products` `sort_by: "units"` (hoặc `"amount"`), `limit: 10`; hỏi theo màu, size thì `level: "model"` | Bỏ qua dòng toàn quà tặng (`gift_units` bằng `units_sold`, tiền hàng 0). `item_sku`, `model_sku` là mã <TEN_CONG_TY> để đối chiếu |
-| Sản phẩm nào bị huỷ, trả nhiều | `shopee_top_products` `sort_by: "cancel_pct"` hoặc `"returns"`, `min_units` 20–50 | Tỉ lệ huỷ theo sản phẩm thường do người mua đổi phân loại; nêu kèm `cancel_reasons` của `shopee_cancellations_returns` |
-| Vì sao huỷ nhiều, ai huỷ, giao thất bại | `shopee_cancellations_returns` | Dịch `cancel_reason` sang tiếng Việt và giữ chữ gốc trong ngoặc. Tách huỷ do người mua, do hệ thống (`Unpaid Order` là không thanh toán) và giao thất bại |
-| Tỉ lệ trả hàng theo đơn | `shopee_cancellations_returns` (`return_units_pct`, `to_return_count`) | Lý do trả, tiền hoàn: gọi `shopee_returns` |
-| Vì sao trả hàng, sản phẩm nào bị trả nhiều, hoàn bao nhiêu tiền, yêu cầu nào sắp hết hạn | `shopee_returns`; hỏi theo màu, size thì `level: "model"` | Dịch `reason` sang tiếng Việt, giữ mã gốc trong ngoặc. `open_requests` xếp theo hạn shop phải xử lý: nêu yêu cầu sắp hết hạn trước. Bỏ qua sản phẩm quà tặng (`gift_units_returned` bằng `units_returned`) khi nêu sản phẩm bị trả nhiều. `returns_per_100_orders` chỉ để so kỳ hoặc so shop |
-| Phí sàn bao nhiêu phần trăm, kỳ này về bao nhiêu tiền, còn chờ bao nhiêu | `shopee_settlement_summary` | Theo ngày tiền về, không theo ngày đặt đơn. Số chính: `shop_received_amount`, `platform_fee_total`, `fee_pct_of_item_amount`. `pending_complete = 0` thì số đơn chờ về thấp hơn thực tế |
-| Mẫu nào sắp hết hàng, size nào hết mà vẫn bán chạy, sản phẩm nào bị hạ hiển thị | `shopee_inventory` (`at_risk`, `deboosted`) | Tồn là ảnh chụp tồn có thể bán trên Shopee, không phải tồn kho <TEN_CONG_TY>. Nêu `available_stock`, `units_per_day`, `days_of_cover` của từng phân loại |
-| Shop có bị phạt không, chỉ số nào không đạt, đơn nào giao trễ | `shopee_shop_health` | Nêu các chỉ số `meets_target: false` trước, kèm giá trị và mục tiêu; rồi điểm phạt, hình phạt đang áp dụng, đơn giao trễ. Mã vi phạm, mã hình phạt giữ nguyên |
-| Đang chạy voucher, flash sale nào; chương trình nào ra nhiều đơn; voucher dùng hết chưa | `shopee_promotions` (lọc `kind`, `status`) | `usage_pct` là lượt dùng trên tối đa. Không cộng số đơn của các chương trình với nhau. Giảm giá sản phẩm (`discount`) chưa nối được với đơn (`orders` bằng 0): nói chưa đo được, không kết luận là không ra đơn. Quà tặng (`gift_units`) đã nằm trong `units_sold`. `voucher_orders_released` chỉ gồm đơn đã về tiền, thấp hơn `current_usage` |
-| Affiliate Shopee thế nào; affiliate, sản phẩm, Live/Video, chiến dịch nào ra đơn; hoa hồng bao nhiêu; đơn affiliate hợp lệ, bị huỷ | `shopee_affiliate` với `view` overview (mặc định), affiliates, products, content (lọc `channel`), campaigns, orders | Nêu `sales` là "doanh số affiliate ước tính (Shopee AMS)". ROI = sales / hoa hồng ước tính. `orders` view là theo giờ đặt đơn, mọi trạng thái |
-| Shopee Ads tiêu bao nhiêu, ROAS thế nào, so tuần trước | `shopee_ads_performance` (view overview, `granularity` day/week) | Chi phí, `broad_gmv`, `broad_roas`, CPC, CTR theo từng shop từ `totals`; % so kỳ trước từ `vs_previous` (null khi kỳ trước chưa có số). Nêu số dư `account.total_balance` khi hỏi về ngân sách. So với chi tiêu Meta, TikTok Ads thì dùng `channel_overview` (dòng `shopee_ads`) |
-| Chiến dịch Shopee nào đốt tiền, chiến dịch nào hiệu quả | `shopee_ads_performance` view campaigns, `sort_by` expense (mặc định) hoặc broad_roas (kèm `min_expense`), lọc `ad_type` manual/auto | Chiến dịch chi nhiều mà `broad_roas` thấp hơn mức chung của shop là ứng viên giảm giá thầu hoặc tắt; nêu `campaign_status` hiện tại. Nhắc phần chi phí không thuộc chiến dịch (`campaign_coverage`) |
-| Giờ nào quảng cáo Shopee hiệu quả, nên chạy giờ nào | `shopee_ads_performance` view hourly (một chiến dịch thì thêm `campaign_id`) | Giờ VN, cộng qua các ngày trong kỳ. So `broad_roas` và `cost_per_broad_order` giữa các giờ; giờ ít chi phí thì số dao động, đừng kết luận mạnh |
-| Nên chạy quảng cáo sản phẩm nào, từ khoá nào, giá thầu bao nhiêu | `shopee_ads_performance` view recommendations | Ảnh chụp gợi ý mới nhất của Shopee, không theo kỳ. `ongoing_ad_types` rỗng là sản phẩm chưa chạy quảng cáo. Nêu `sku_tags` (lý do gợi ý), ROI mục tiêu gợi ý, từ khoá kèm lượt tìm và giá thầu gợi ý; đây là gợi ý của Shopee, không phải đánh giá của backend MCP |
-| Khách chê gì, sản phẩm nào bị chê, đánh giá chưa phản hồi | `shopee_reviews` (mặc định 30 ngày, `stars: "negative"`); việc cần phản hồi thì `unreplied_only: true` | Chỉ có số theo `data_from`. Gom ý chê theo nhóm (size, chất vải, màu, giao hàng, đóng gói) và trích ngắn vài câu tiêu biểu. Sản phẩm bị chê nhiều thì xem thêm `negative_per_1000_units_sold`. `reviews_available: false` nghĩa là backend MCP chưa kéo được đánh giá: nói chưa có số, không suy ra chất lượng |
-| Xuất toàn bộ đánh giá, đơn hàng, trả hàng ra file (Excel, CSV, JSON) | `data_export` với `dataset: "shopee_reviews"` (hoặc `shopee_orders`, `shopee_order_lines`, `shopee_returns`…), lọc `shop`, `from`/`to`, `stars`, `replied`, `item_id` | Xem mục "Xuất file". Không dùng file để tự tính tổng thay tool phân tích |
-| Số mới đến đâu | `data_freshness` (bảng `shopee_orders`, `shopee_reviews`, `shopee_order_income`, `shopee_returns`, `shopee_product_stats_daily`, `shopee_shop_health_daily`, `shopee_promotions`, `shopee_ams_shop_daily`, `shopee_ads_campaign_daily`; job `shopee`, `shopee_reviews` và các job Shopee mới) | Job `shopee` lỗi hoặc `skipped` liên tục thì báo một câu |
+| How is Shopee doing this week or month, and which shops grew or declined? | `shopee_orders_overview` with `compare_previous: true` and `granularity: "day"` for a week or `"week"` for a month | Main figures: `order_count_not_cancelled`, `buyer_paid_amount`, `units_sold`, `cancel_pct`. Split using `by_shop`. Check `comparable` before giving percentages |
+| Which products sell best? | `shopee_top_products` with `sort_by: "units"` or `"amount"`, `limit: 10`. Use `level: "model"` for color or size | Exclude gift-only rows (`gift_units` equals `units_sold`, item value 0). `item_sku` and `model_sku` are <COMPANY_NAME> codes for reconciliation |
+| Which products are often canceled or returned? | `shopee_top_products` with `sort_by: "cancel_pct"` or `"returns"`, `min_units` 20–50 | Product cancellation rates are often driven by buyers changing variants. Include `cancel_reasons` from `shopee_cancellations_returns` |
+| Why were there many cancellations, who canceled, and which deliveries failed? | `shopee_cancellations_returns` | Translate `cancel_reason` into Vietnamese and retain the original in parentheses. Separate buyer cancellations, system cancellations (`Unpaid Order` means nonpayment), and failed deliveries |
+| Order return rate | `shopee_cancellations_returns` (`return_units_pct`, `to_return_count`) | For return reasons or refund amounts, call `shopee_returns` |
+| Why did customers return items, which items are returned most, how much was refunded, and which requests are about to expire? | `shopee_returns`. Use `level: "model"` for color or size | Translate `reason` into Vietnamese and retain the original code in parentheses. `open_requests` is sorted by the shop's response deadline. Report the most urgent first. Exclude gifts (`gift_units_returned` equals `units_returned`) from the most-returned items. Use `returns_per_100_orders` only for comparisons across periods or shops |
+| What percentage is the marketplace fee, how much was paid out, and how much is pending? | `shopee_settlement_summary` | Group by payout date rather than order date. Main figures: `shop_received_amount`, `platform_fee_total`, `fee_pct_of_item_amount`. When `pending_complete = 0`, the pending order count is understated |
+| Which products are low on stock, which best-selling sizes are out, and which products have reduced visibility? | `shopee_inventory` (`at_risk`, `deboosted`) | Stock is the Shopee sellable inventory snapshot, separate from <COMPANY_NAME> inventory. Give `available_stock`, `units_per_day`, and `days_of_cover` for each variant |
+| Is the shop penalized, which targets are missed, and which orders shipped late? | `shopee_shop_health` | Lead with `meets_target: false` metrics and their values and targets, then penalty points, active penalties, and late orders. Preserve violation and penalty codes |
+| Which vouchers or flash sales are active, which promotions generate many orders, and has a voucher run out? | `shopee_promotions` (filter by `kind`, `status`) | `usage_pct` is uses divided by maximum uses. Avoid adding orders across promotions. Product discounts (`discount`) cannot yet be linked to orders (`orders` is 0), so say they are unmeasurable. Gifts (`gift_units`) are already in `units_sold`. `voucher_orders_released` includes settled orders only and is lower than `current_usage` |
+| How is Shopee affiliate doing? Which affiliates, products, Live/Video content, or campaigns generate orders, what are commissions, and which affiliate orders are valid or canceled? | `shopee_affiliate` with `view` overview (default), affiliates, products, content (filter `channel`), campaigns, or orders | Call `sales` "estimated affiliate sales (Shopee AMS)". ROI = sales / estimated commission. The `orders` view uses order placement time and includes all statuses |
+| How much did Shopee Ads spend, how was ROAS, and how does it compare with last week? | `shopee_ads_performance` (overview view, `granularity` day/week) | Cost, `broad_gmv`, `broad_roas`, CPC, and CTR by shop from `totals`. Percentage change comes from `vs_previous` (null when prior figures are unavailable). For budget questions, give `account.total_balance`. Compare with Meta or TikTok Ads spend using `channel_overview` (`shopee_ads` row) |
+| Which Shopee campaigns waste spend and which work well? | `shopee_ads_performance` campaigns view, `sort_by` expense (default) or broad_roas (with `min_expense`), filter `ad_type` manual/auto | High-spend campaigns with `broad_roas` below the shop average are candidates for lower bids or pausing. Give current `campaign_status` and mention costs outside campaign coverage (`campaign_coverage`) |
+| Which hours perform best for Shopee ads and when should we run them? | `shopee_ads_performance` hourly view (add `campaign_id` for one campaign) | Vietnam time, aggregated across days in the period. Compare `broad_roas` and `cost_per_broad_order` by hour. Avoid strong conclusions for low-spend hours, where figures fluctuate |
+| Which products and keywords should we advertise, and at what bid? | `shopee_ads_performance` recommendations view | Latest Shopee recommendations snapshot, independent of reporting period. Empty `ongoing_ad_types` means no ads are running for that product. Give `sku_tags` (recommendation reason), suggested target ROI, and keywords with search volumes and suggested bids. Attribute recommendations to Shopee rather than the MCP backend |
+| What are customers complaining about, which products get complaints, and which reviews lack replies? | `shopee_reviews` (default 30 days, `stars: "negative"`). For reviews that need replies, use `unreplied_only: true` | Data starts at `data_from`. Group complaints by theme (size, fabric, color, delivery, packaging) and quote a few short examples. For frequently criticized products, check `negative_per_1000_units_sold`. `reviews_available: false` means the MCP backend has yet to fetch reviews. Report unavailability without inferring quality |
+| Export all reviews, orders, or returns (Excel, CSV, JSON) | `data_export` with `dataset: "shopee_reviews"` (or `shopee_orders`, `shopee_order_lines`, `shopee_returns`, etc.), filtering by `shop`, `from`/`to`, `stars`, `replied`, and `item_id` | See "File export". Use analytics tools for totals |
+| How current is the data? | `data_freshness` (tables `shopee_orders`, `shopee_reviews`, `shopee_order_income`, `shopee_returns`, `shopee_product_stats_daily`, `shopee_shop_health_daily`, `shopee_promotions`, `shopee_ams_shop_daily`, `shopee_ads_campaign_daily`; jobs `shopee`, `shopee_reviews`, and newer Shopee jobs) | Mention in one sentence if the `shopee` job repeatedly errors or is `skipped` |
 
-Câu hỏi "tuần này các kênh thế nào" vẫn dùng `channel_overview`: dòng `shopee` ở đó là tổng `total_amount` của đơn không huỷ ở mọi shop. Muốn chi tiết Shopee thì gọi thêm `shopee_orders_overview`.
+For "How are the channels doing this week?", still use `channel_overview`. Its `shopee` row sums `total_amount` for non-canceled orders across all shops. Call `shopee_orders_overview` for more Shopee detail.
 
-## Tên chỉ số
+## Metric labels
 
-| Trường | Nghĩa | Gọi khi trả lời |
+| Field | Meaning | Label |
 |---|---|---|
-| `buyer_paid_amount` | Tổng `total_amount` của đơn không huỷ: tiền người mua trả, đã trừ voucher, cộng phí ship | "tiền người mua trả" |
-| `item_amount_after_shop_discount` | Giá bán sau giảm giá của shop × số lượng, trước voucher và phí ship | "tiền hàng sau giảm giá" |
-| `item_amount_list_price` | Giá niêm yết × số lượng | "tiền hàng theo giá niêm yết" |
-| `order_count_not_cancelled` | Đơn mọi trạng thái trừ CANCELLED (vẫn gồm chưa thanh toán và đang xin huỷ) | "đơn không huỷ" |
-| `cancel_pct` | Đơn CANCELLED / mọi đơn tạo trong kỳ | "tỉ lệ huỷ" |
-| `avg_buyer_paid_per_order` | `buyer_paid_amount` / đơn không huỷ | "giá trị trung bình mỗi đơn" |
-| `shop_received_amount` | Tổng `escrow_amount`: tiền shop thực nhận sau phí sàn, voucher của shop, phí ship, hoàn tiền | "tiền shop thực nhận" |
-| `platform_fee_total` | Phí cố định + phí dịch vụ + phí thanh toán + hoa hồng affiliate + phí khác của Shopee | "phí sàn" |
-| `fee_pct_of_item_amount` | `platform_fee_total` / tiền hàng sau giảm giá sản phẩm | "phí sàn trên tiền hàng" |
-| `buyer_refund_amount` | Tiền hoàn cho người mua của các yêu cầu không huỷ | "tiền hoàn cho khách" |
-| `days_of_cover` | Tồn có thể bán / số bán mỗi ngày gần đây | "số ngày đủ bán" |
+| `buyer_paid_amount` | Sum of `total_amount` for non-canceled orders: what buyers paid after vouchers and including shipping | "Amount paid by buyers" |
+| `item_amount_after_shop_discount` | Selling price after shop discounts × quantity, before vouchers and shipping | "Item value after shop discounts" |
+| `item_amount_list_price` | List price × quantity | "Item value at list price" |
+| `order_count_not_cancelled` | Orders in any status except CANCELLED (including unpaid and pending cancellation) | "Non-canceled orders" |
+| `cancel_pct` | CANCELLED orders / all orders created in the period | "Cancellation rate" |
+| `avg_buyer_paid_per_order` | `buyer_paid_amount` / non-canceled orders | "Average order value" |
+| `shop_received_amount` | Sum of `escrow_amount`: actual shop payout after marketplace fees, shop vouchers, shipping fees, and refunds | "Net payout to the shop" |
+| `platform_fee_total` | Fixed fees + service fees + payment fees + affiliate commissions + other Shopee fees | "Marketplace fees" |
+| `fee_pct_of_item_amount` | `platform_fee_total` / item value after product discounts | "Marketplace fees as a share of item value" |
+| `buyer_refund_amount` | Buyer refunds from requests that were not canceled | "Customer refunds" |
+| `days_of_cover` | Sellable stock / recent units sold per day | "Days of stock cover" |
 
-Không gọi số nào là "GMV" hay "doanh thu". Người dùng hỏi "GMV Shopee" thì nói chưa có định nghĩa chính thức, đưa `buyer_paid_amount` và `item_amount_after_shop_discount` kèm tên, giải thích vì sao hai số chênh nhau (voucher, phí ship).
+Avoid calling any of these figures "GMV" or "revenue". If the user asks for "Shopee GMV", explain that no official definition is available. Give labeled `buyer_paid_amount` and `item_amount_after_shop_discount` figures and explain the difference (vouchers and shipping fees).
 
-## Xuất file (`data_export`)
+## File export (`data_export`)
 
-Người dùng xin "file đánh giá", "xuất hết đánh giá ra Excel", "danh sách đánh giá 1–3 sao chưa phản hồi để đội CSKH xử lý", "toàn bộ đơn huỷ tháng này"… thì dùng `data_export`, không gọi `shopee_reviews` nhiều lần.
+For requests such as "review file", "export all reviews to Excel", "unanswered 1–3-star reviews for Customer Service", or "all canceled orders this month", use `data_export` instead of calling `shopee_reviews` repeatedly.
 
-- `dataset: "shopee_reviews"` có sẵn `shop_name`, `item_name`, `model_name`, `model_sku` (phân loại đã mua) và `media_urls` (ảnh, video khách đăng). Nội dung đánh giá và phản hồi giữ nguyên văn (đã che số điện thoại, email).
-- Lọc: `shop` (`<MA_SHOP_1>`, `<MA_SHOP_2>`), `from`/`to` theo ngày đánh giá, `stars` (`negative` là 1–3 sao), `replied: false` cho đánh giá chưa phản hồi, `item_id`. Đơn hàng thì `from`/`to` theo ngày tạo đơn, lọc trạng thái bằng `filters: { "status": "CANCELLED" }`.
-- File csv mở bằng Excel được ngay (UTF-8 có BOM). Đưa link kèm số dòng, khoảng ngày, giờ hết hạn của link (30 phút) và các cảnh báo; nhắc không dán link vào nhóm chat.
-- Đơn hàng xuất ra là dòng gốc, gồm cả đơn huỷ và các ngày chưa đủ đơn: khi người dùng tự cộng, nhắc họ bỏ `status = CANCELLED` và chỉ dùng ngày trong `coverage.complete_ranges` của `shopee_orders_overview`.
+- `dataset: "shopee_reviews"` includes `shop_name`, `item_name`, `model_name`, `model_sku` (purchased variant), and `media_urls` (customer photos and videos). Review and reply text is preserved verbatim, with phone numbers and email addresses masked.
+- Filter by `shop` (`<SHOP_CODE_1>`, `<SHOP_CODE_2>`), `from`/`to` by review date, `stars` (`negative` means 1–3 stars), `replied: false` for unanswered reviews, and `item_id`. For orders, `from`/`to` uses order creation dates. Filter status with `filters: { "status": "CANCELLED" }`.
+- Excel can open the CSV directly (UTF-8 with BOM). Give the link, row count, date range, link expiration time (30 minutes), and warnings. Remind users to keep the link out of group chats.
+- Order exports contain raw rows, including canceled orders and days with incomplete coverage. When users calculate totals, remind them to exclude `status = CANCELLED` and use only dates in `coverage.complete_ranges` from `shopee_orders_overview`.
 
-## Cạm bẫy
+## Pitfalls
 
-- **Ngày sale:** 11.11, 12.12, ngày đôi và ngày lương làm đơn tăng vọt, tỉ lệ huỷ thường cao hơn. So với kỳ có sale thì nói rõ.
-- **Trạng thái còn đổi:** đơn vài ngày gần đây phần lớn đang giao (SHIPPED, PROCESSED); số trả hàng và hoàn thành của các ngày này chưa chốt.
-- **Huỷ cao không hẳn là xấu:** phần lớn đơn huỷ là người mua muốn đổi phân loại, địa chỉ hoặc voucher rồi đặt lại. Nêu cơ cấu lý do trước khi kết luận.
-- **Hai shop có thể trùng người mua:** `buyer_count` khi hỏi `all` đếm một người mua một lần.
+- **Sale days.** 11.11, 12.12, other double-date sales, and paydays cause order spikes and often raise cancellation rates. Disclose when comparing to a sale period.
+- **Statuses can change.** Orders from the past few days are mostly in transit (SHIPPED, PROCESSED). Return and completion figures for these days are still open.
+- **High cancellations need context.** Most canceled orders come from buyers changing variants, addresses, or vouchers and placing a new order. Give the mix of reasons before concluding.
+- **The two shops can share buyers.** When requesting `all`, `buyer_count` counts each buyer once.
 
-## Chưa trả lời được (nói thẳng, không đoán)
+## Questions the data cannot answer yet
 
-- **GMV Max Shopee:** Shopee chặn lượt gọi API GMV Max, backend MCP chưa có số; phần chi phí cấp shop không thuộc chiến dịch nào có thể là GMV Max nhưng chưa xác nhận.
-- **Shopee Ads trước `data_from`:** chưa kéo.
-- **Tỉ lệ chuyển đổi, lượt click của sản phẩm:** chưa có. Lượt xem và số bán theo Shopee chỉ là số chụp mỗi ngày (`shopee_inventory`, phần `stats`), chưa rõ là luỹ kế hay theo kỳ.
-- **Tiền về, trả hàng, tồn kho, sức khoẻ shop, khuyến mãi trước `data_from`:** chưa kéo.
-- **Tên, địa chỉ, ảnh bằng chứng của người mua trả hàng:** backend MCP không lưu.
-- **Số theo tỉnh/thành:** chưa có bảng quy đổi sang 34 tỉnh.
-- **Đánh giá trước `data_from`:** backend MCP không kéo bù đánh giá cũ hơn.
-- **Tên tài khoản người đánh giá:** chỉ xuất được qua `data_export` (`include_pii: true`) cho tài khoản được cấp quyền dữ liệu cá nhân; người khác bị từ chối.
-- **Doanh thu Shopee trong doanh thu <TEN_CONG_TY>:** doanh thu sàn đã nằm trong <HE_THONG_OMS>, không cộng vào.
+- **Shopee GMV Max.** Shopee blocks GMV Max API calls, so the MCP backend has no figures. Shop-level costs outside campaign coverage may be GMV Max, but this is unconfirmed.
+- **Shopee Ads before `data_from`.** Not fetched.
+- **Product conversion rates and clicks.** Unavailable. Shopee views and units sold are daily snapshots (`shopee_inventory`, `stats`). It is unclear whether these figures are cumulative or period-based.
+- **Payouts, returns, stock, shop health, and promotions before `data_from`.** Not fetched.
+- **Names, addresses, and evidence photos from buyers requesting returns.** The MCP backend does not store them.
+- **Provincial or city figures.** A mapping to the 34 provinces is unavailable.
+- **Reviews before `data_from`.** The MCP backend does not backfill earlier reviews.
+- **Reviewer usernames.** Available through `data_export` (`include_pii: true`) only to accounts granted personal data permissions. Other accounts are denied.
+- **Shopee revenue in <COMPANY_NAME> revenue.** Marketplace revenue is already in <OMS_SYSTEM>, so do not add it again.
 
-## Khuôn trả lời
+## Response template
 
 ```
-**Shopee <khoảng ngày>** · đủ đơn: <complete_ranges> · đơn mới nhất: <data_through>
-<1–2 câu kết luận>
+**Shopee <date range>** · complete order ranges: <complete_ranges> · latest orders: <data_through>
+<1–2 sentences of conclusions>
 
-| Shop | Đơn không huỷ | Tiền người mua trả | Sản phẩm bán ra | Tỉ lệ huỷ |
+| Shop | Non-canceled orders | Amount paid by buyers | Units sold | Cancellation rate |
 | … |
 
-Điểm đáng chú ý: <1–3 ý có số>
-Lưu ý: <coverage, các cảnh báo trong warnings>
-Nguồn: Shopee Open Platform qua MCP omnichannel.
+Noteworthy: <1–3 points with figures>
+Notes: <coverage, warnings>
+Source: Shopee Open Platform via omnichannel MCP.
 ```
 
-Tiền ghi dạng 1.234.567 VNĐ, ngày dạng DD/MM/YYYY (skill `channel-data-rules`). Trình bày biểu đồ theo skill `present-results` khi có chuỗi theo ngày hoặc so nhiều shop.
+Format currency as 1.234.567 VND and dates as DD/MM/YYYY (see `channel-data-rules`). Follow `present-results` for charts when showing daily series or comparing multiple shops.
 
-## Đọc bối cảnh từ dữ liệu kỳ báo cáo
+## Read the reporting period in context
 
-- Đối chiếu kỳ sale theo từng shop, tách tỉ lệ huỷ và cơ cấu thanh toán khi giải thích biến động đơn hàng.
-- Đối chiếu doanh số affiliate và số đơn xác nhận với Shopee AMS theo cùng kỳ, cùng shop.
-- So số đơn về tiền và tỉ lệ phí trên tiền hàng sau giảm giá giữa các shop.
-- Đọc tỉ lệ đánh giá tiêu cực, độ đa dạng và thời gian phản hồi. Mẫu lặp lại và thời gian ngắn có thể là dấu hiệu tự động hoá.
+- Compare sale periods by shop. Separate cancellation rates and payment mix when explaining order changes.
+- Reconcile affiliate sales and confirmed order counts with Shopee AMS for the same period and shop.
+- Compare settled order counts and fees as a share of item value after discounts across shops.
+- Review negative review rate, reply diversity, and response times. Repeated templates and short response times may signal automation.
 
-## Nền tảng học thuật
+## Academic foundations
 
-### Thị trường hai phía (two-sided markets) — Jean-Charles Rochet & Jean Tirole (2003, 2006)
+### Two-sided markets — Jean-Charles Rochet & Jean Tirole (2003, 2006)
 
-Sàn có thể trợ giá cho một phía để thu hút phía kia, nên GMV tăng vẫn có thể đi cùng tiền shop thực nhận giảm.
-Với từng shop, tính tỷ lệ chi phí thực tế (Effective Take Rate) bằng tổng phí sàn, thanh toán, dịch vụ, voucher shop chịu và Shopee Ads chia GMV thực giao. Tách phần sàn tài trợ để thấy mức phụ thuộc trợ giá.
-Biểu phí, khoản khấu trừ theo loại shop và chu kỳ đối soát **cần kiểm tra lại** trên Shopee Seller Center.
+A marketplace can subsidize one side to attract the other, so GMV can rise while the shop receives less.
+For each shop, calculate the Effective Take Rate as marketplace, payment, and service fees plus shop-funded vouchers and Shopee Ads, divided by fulfilled GMV. Separate the marketplace-funded portion to show dependence on subsidies.
+**Needs verification** — check fee schedules, deductions by shop type, and reconciliation cycles in Shopee Seller Center.
 
-### Phân nhóm khách hàng (recency, frequency, monetary value — RFM) — Arthur M. Hughes (1994), Fader, Hardie & Lee (2005)
+### Customer segmentation (recency, frequency, monetary value — RFM) — Arthur M. Hughes (1994), Fader, Hardie & Lee (2005)
 
-Thời gian từ lần mua cuối, tần suất mua và giá trị giao dịch mô tả các mặt khác nhau của lịch sử mua.
-Lọc đơn huỷ và trả trước khi đếm số lần mua và cộng giá trị theo khách. Chốt cùng ngày quan sát cho hai shop và chỉ phân nhóm trong phạm vi có định danh ổn định.
-Nguồn direct mail trước 1994 và chính sách che định danh hiện hành của Shopee Open Platform **cần kiểm tra lại**.
+Time since last purchase, purchase frequency, and transaction value describe different aspects of purchase history.
+Filter canceled and returned orders before counting purchases and totaling value by customer. Use the same observation date for both shops and segment only customers with stable identifiers.
+**Needs verification** — pre-1994 direct mail sources and Shopee Open Platform's current identity masking policy.
 
-### Độ co giãn cầu theo giá (price elasticity of demand) — Alfred Marshall (1890)
+### Price elasticity of demand — Alfred Marshall (1890)
 
-Độ co giãn đo phần trăm thay đổi lượng cầu khi giá thay đổi 1%, với các yếu tố khác giữ nguyên.
-Với cùng SKU trong Flash Sale, so giá thực trả và số lượng thực giao, rồi kiểm tra lượng bán thêm có bù phần lãi mỗi đơn mất đi do voucher shop chịu hay không.
-Ngày đôi có thể dồn đơn từ tuần trước hoặc sau. Hãy đọc cả kỳ bao quanh đợt sale.
+Elasticity measures the percentage change in demand for a 1% price change, holding other factors constant.
+For the same SKU in a Flash Sale, compare the effective price paid and units fulfilled, then check whether additional units offset the per-order profit lost to shop-funded vouchers.
+Double-date sales can pull orders forward or back from adjacent weeks. Review the full period surrounding the sale.
 
-### Phễu marketing (AIDA) — Elias St. Elmo Lewis (1898), C.P. Russell (1921), Edward K. Strong Jr. (1925)
+### Marketing funnel (AIDA) — Elias St. Elmo Lewis (1898), C.P. Russell (1921), Edward K. Strong Jr. (1925)
 
-Chuỗi chú ý, quan tâm, mong muốn và hành động giúp đặt câu hỏi về từng bước mua. Sự kiện quan sát được chỉ đại diện gián tiếp cho các trạng thái này.
-Nếu có đủ dữ liệu, lần theo hiển thị, tỷ lệ nhấp, khách vào shop, thêm giỏ, đặt đơn và đơn đã đối soát. Đánh dấu bước thiếu dữ liệu trước khi kết luận khách rời phễu.
-Chi tiết số báo gốc của Russell trên *Printers’ Ink* năm 1921 **cần kiểm tra lại**.
+Attention, interest, desire, and action help frame questions about each purchase step. Observed events are only indirect proxies for these states.
+When data is sufficient, trace impressions, click-through rate, shop visitors, add-to-cart events, placed orders, and reconciled orders. Flag missing steps before concluding where customers dropped out.
+Publication information for Russell's original 1921 issue of *Printers’ Ink* **needs verification**.
 
-### Hiệu ứng mạng và truyền miệng (network effects, word of mouth) — Katz & Shapiro (1985), Bass (1969), Chevalier & Mayzlin (2006)
+### Network effects and word of mouth — Katz & Shapiro (1985), Bass (1969), Chevalier & Mayzlin (2006)
 
-Giá trị mạng có thể tăng theo số người tham gia. Hành vi bắt chước và đánh giá của người mua là hai cơ chế có thể ảnh hưởng nhu cầu.
-Tách tỷ lệ hoàn, huỷ của Livestream và đối chiếu đơn xác nhận AMS với đơn của shop. Lượt nhấp affiliate cuối có thể nhận công từ khách đã biết sản phẩm.
-Nguồn học thuật gốc cho công thức hệ số lan truyền K = số lời mời bình quân × tỷ lệ chuyển đổi trong tiếp thị số **cần kiểm tra lại**.
+Network value can grow as participation rises. Imitation and buyer reviews are two mechanisms that can affect demand.
+Break out livestream return and cancellation rates and reconcile confirmed AMS orders against shop orders. Last affiliate clicks can get credit for customers who already knew the product.
+The original academic source for the digital marketing viral coefficient formula K = average invitations × conversion rate **needs verification**.
 
-### Chất lượng dịch vụ (SERVQUAL / RATER) — Parasuraman, Zeithaml & Berry (1985, 1988)
+### Service quality (SERVQUAL / RATER) — Parasuraman, Zeithaml & Berry (1985, 1988)
 
-Khoảng cách giữa cảm nhận và kỳ vọng được xem xét theo năm chiều gồm hữu hình, tin cậy, phản hồi, đảm bảo và thấu cảm.
-Đối chiếu review giao sai với lý do hoàn trả và tỷ lệ đơn không thành công, đọc khiếu nại chờ hỗ trợ cùng tốc độ phản hồi chat. Tách lỗi vận chuyển khỏi lỗi shop khi có bằng chứng.
-Review chỉ phản ánh trải nghiệm sau mua. Tiêu chí, trọng số và ngưỡng phạt Shop Health Score **cần kiểm tra lại** trên Seller Center.
+The gap between perceptions and expectations is examined across five dimensions: tangibles, reliability, responsiveness, assurance, and empathy.
+Cross-check wrong-item reviews with return reasons and failed order rates, and review complaints awaiting support alongside chat response speed. Separate carrier and shop errors when evidence allows.
+Reviews reflect the post-purchase experience only. **Needs verification** — check Shop Health Score criteria, weights, and penalty thresholds in Seller Center.
 
-Chi tiết và giới hạn áp dụng: [docs/research/bao-cao-shopee-omnichannel.md](../../docs/research/bao-cao-shopee-omnichannel.md)
+Details and limitations: [docs/research/shopee-omnichannel-research.md](../../docs/research/shopee-omnichannel-research.md)
 
-## Framework vận hành nội dung
+## Content operations frameworks
 
-Các khung dưới đây là phương pháp vận hành thực chiến, không phải nghiên cứu học thuật công bố, và được dùng song song với mục “Nền tảng học thuật” phía trên.
+These frameworks come from operational practice and are used alongside “Academic foundations” above. They are not published academic research.
 
-### Phân vai trò danh mục sản phẩm trong nội dung (Traffic/GMV/Profit/Return/Hero)
+### Product roles in content (Traffic/GMV/Profit/Return/Hero)
 
-| Vai trò | Chọn sản phẩm theo nhiệm vụ | KPI theo dõi |
+
+| Role | How to select products | KPIs |
 |---|---|---|
-| Traffic | Kéo người xem và người theo dõi bằng sản phẩm có hình ảnh bắt mắt hoặc cơ chế lạ, dễ đưa lên hình. | Lượt tiếp cận, thời gian xem, lượt chia sẻ, lượt theo dõi |
-| GMV | Tạo doanh thu chính bằng sản phẩm dễ hiểu, dễ chốt, nhu cầu rộng và tỷ lệ hoàn thấp. | GMV, CR, giá trị đơn trung bình |
-| Profit | Tạo hoa hồng hoặc biên lợi nhuận cao nhờ giá trị cảm nhận, câu chuyện hoặc độ hiếm. | Hoa hồng mỗi đơn, ROAS |
-| Return | Tăng mua lại bằng sản phẩm dùng hết cần mua tiếp, có tính sưu tầm hoặc thường có phiên bản mới. | Tỷ lệ mua lại |
-| Hero | Giúp người xem nhớ kênh, kể cả khi sản lượng bán thấp. | Lượt nhắc tên, lượt tìm kiếm thương hiệu |
+| Traffic | Attract viewers and followers with visually striking products or unusual mechanisms that show well on camera. | Reach, watch time, shares, follows |
+| GMV | Drive the bulk of revenue with products that are easy to understand and sell, have broad demand, and have low return rates. | GMV, CR, average order value |
+| Profit | Earn high commissions or margins through perceived value, storytelling, or scarcity. | Commission per order, ROAS |
+| Return | Drive repeat purchases with consumables, collectibles, or products with frequent new versions. | Repeat purchase rate |
+| Hero | Make the channel memorable even when sales volumes are low. | Mentions, branded searches |
 
-Khi xem lại phiên livestream hoặc nội dung affiliate, phân vai từng sản phẩm theo mục tiêu của nội dung. Với sản phẩm Profit, đối chiếu hoa hồng mỗi đơn. Với sản phẩm Return, theo dõi tỷ lệ mua lại.
+When reviewing a livestream or affiliate content, assign each product a role based on the content objective. For Profit products, check commission per order. For Return products, track repeat purchase rate.
 
-### Đo lường nội dung theo 3 tầng (Media/Brand/Business)
+### Measure content at 3 levels (Media/Brand/Business)
 
-| Tầng | Câu hỏi | Chỉ số |
+
+| Level | Question | Metrics |
 |---|---|---|
-| Media | Câu mở và hình đầu có thu hút đúng tệp không? | Lượt xem, lượt xem 3 giây, tỷ lệ giữ chân, thời gian xem, lượt chia sẻ, lượt theo dõi mới |
-| Brand | Người xem có nhớ và tin kênh không? | Bình luận có chất lượng, nhớ tên kênh, câu hỏi chủ động, lượt quay lại, lượt tìm kiếm tên thương hiệu |
-| Business | Nội dung mang lại kết quả kinh doanh nào? | Click link/giỏ, đơn, tỷ lệ chuyển đổi, hoa hồng theo cụm nội dung, CPA |
+| Media | Do the hook and opening visual attract the right audience? | Views, 3-second views, retention, watch time, shares, new followers |
+| Brand | Do viewers remember and trust the channel? | Meaningful comments, channel name recall, unsolicited questions, returning viewers, branded searches |
+| Business | What business results does the content drive? | Link/cart clicks, orders, conversion rate, commission by content cluster, CPA |
 
-Đặt tên theo mẫu `ngày - kênh - mã sản phẩm - tuyến (A1..A5) - nhóm hook` để lọc theo cụm. Chỉ chạy quảng cáo cho nội dung đã đạt kết quả tốt khi phân phối tự nhiên. Đặt ngưỡng chi phí rõ ràng so với mức trung bình để quyết định tắt, giữ nguyên hay tăng ngân sách. Mỗi lần tắt chiến dịch, ghi một dòng nêu lý do tắt, điều học được và lần sau sẽ làm khác gì.
+Use the naming convention `date - channel - product code - track (A1..A5) - hook group` to filter by cluster. Advertise only content that has performed well organically. Set explicit cost thresholds relative to the average to decide whether to pause, maintain, or raise budgets. Each time a campaign is paused, log one line with the reason, what was learned, and what will change next time.
 
-Với livestream và affiliate, nối lượt xem với click, đơn và hoa hồng của cùng cụm nội dung khi có dữ liệu tương ứng.
+For livestreams and affiliate content, connect views to clicks, orders, and commissions from the same content cluster when matching data is available.

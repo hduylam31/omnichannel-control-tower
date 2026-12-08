@@ -2,7 +2,7 @@
   "mcpServers": {
     "omnichannel": {
       "type": "http",
-      "url": "https://<MCP_DOMAIN_CUA_BAN>/mcp"
+      "url": "https://<YOUR_MCP_DOMAIN>/mcp"
     },
     "tiktok-organic-social": {
       "type": "http",

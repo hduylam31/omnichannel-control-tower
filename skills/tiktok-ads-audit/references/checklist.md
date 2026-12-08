@@ -1,69 +1,69 @@
-# Danh sách mục kiểm tra tài khoản TikTok Ads của <TEN_CONG_TY>
+# <COMPANY_NAME> TikTok Ads account audit checklist
 
-Mức nghiêm trọng và trọng số: nghiêm trọng 5, cao 3, trung bình 1, tham khảo 0. Cột "claude-ads" ghi mã mục tương ứng trong danh mục TikTok của claude-ads để đối chiếu; ngưỡng và cách kiểm là ví dụ tham khảo.
+Severity and weights: critical 5, high 3, medium 1, informational 0. The "claude-ads" column gives the matching item in its TikTok catalog for reference. Thresholds and checks are illustrative.
 
-Ngưỡng ghi "tạm" chỉ để bắt đầu, chưa được Marketing chốt. Người dùng đưa ngưỡng khác thì dùng ngưỡng của người dùng và ghi rõ.
+Thresholds marked "provisional" are starting points and have yet to be finalized by Marketing. If the user supplies a different threshold, use it and state it explicitly.
 
-Phân nhóm quảng cáo thường theo mục tiêu như `VIDEO_VIEWS`, `REACH` và `TRAFFIC`. Chấm nhóm nhận diện bằng chỉ số xem và tương tác. Kiểm tra đơn hàng ở nhóm có mục tiêu bán hàng như GMV Max.
+Group standard ads by objective, such as `VIDEO_VIEWS`, `REACH`, and `TRAFFIC`. Evaluate awareness groups using viewing and engagement metrics. Check orders for sales objectives such as GMV Max.
 
-## 1. Đo lường và dữ liệu
+## 1. Measurement and data
 
-| Mã | Mục | Mức | claude-ads | Kiểm bằng | Không đạt khi |
+| ID | Check | Severity | claude-ads | Evidence | Fails when |
 |---|---|---|---|---|---|
-| DL01 | Dữ liệu đủ mới | Nghiêm trọng | | `data_freshness`; `data_through` của `tiktok_ads_trend` | Bảng `tiktok_ads_daily` hoặc `tiktok_ads_gmv_max_daily` dừng trước hôm qua quá 1 ngày, hoặc job TikTok Ads đang `skipped` hay `error` |
-| DL02 | Múi giờ advertiser | Trung bình | | `tiktok_ads_performance` `level: "advertiser"` (`timezone`) | Advertiser khác giờ VN mà đang được cộng theo ngày với advertiser khác |
-| DL03 | Đo được đơn website | Cao | T01, T02, T-EA1 | `tiktok_ads_performance` `level: "campaign"` (`objective_type`, `pixel_purchase_count`) | Campaign mục tiêu đưa người xem ra website (`TRAFFIC`, `WEB_CONVERSIONS`) chi từ 5.000.000 VNĐ mà `pixel_purchase_count` bằng 0 (tạm). Campaign `VIDEO_VIEWS`, `REACH`: không áp dụng. backend MCP chưa đọc Events Manager của TikTok, nên không kiểm được Pixel cài đúng hay Events API |
+| DL01 | Data is current | Critical | | `data_freshness` and `data_through` from `tiktok_ads_trend` | `tiktok_ads_daily` or `tiktok_ads_gmv_max_daily` ends more than 1 day before yesterday, or a TikTok Ads job is `skipped` or `error` |
+| DL02 | Advertiser time zone | Medium | | `tiktok_ads_performance` with `level: "advertiser"` (`timezone`) | An advertiser uses a time zone other than Vietnam time and is being aggregated by day with another advertiser |
+| DL03 | Website orders are measurable | High | T01, T02, T-EA1 | `tiktok_ads_performance` with `level: "campaign"` (`objective_type`, `pixel_purchase_count`) | A website-focused campaign (`TRAFFIC`, `WEB_CONVERSIONS`) spends at least 5.000.000 VND with `pixel_purchase_count` of 0 (provisional). Not applicable to `VIDEO_VIEWS` or `REACH`. The MCP backend cannot read TikTok Events Manager, so Pixel installation and Events API cannot be checked |
 
-## 2. Nội dung quảng cáo
+## 2. Ad creative
 
-Chỉ xét các mẫu chiếm khoảng 80% chi tiêu trong phạm vi kiểm. So trong chính advertiser và cùng mục tiêu, không dùng ngưỡng chung của ngành.
+Review only the creatives that account for about 80% of spend in scope. Compare within the same advertiser and objective. Avoid general industry thresholds.
 
-| Mã | Mục | Mức | claude-ads | Kiểm bằng | Không đạt khi |
+| ID | Check | Severity | claude-ads | Evidence | Fails when |
 |---|---|---|---|---|---|
-| ND01 | Đủ số mẫu trong nhóm | Trung bình | T05 | `tiktok_ads_performance` `level: "ad"`, đếm mẫu có chi tiêu theo `adgroup_id` | Nhóm quảng cáo chi từ 10% chi tiêu advertiser chỉ có 1 mẫu chạy: không có phương án thay khi mẫu mệt (tạm). Nhóm đẩy một bài Spark Ads cụ thể (`identity_type` `BC_AUTH_TT`, `TT_USER`, `AUTH_CODE`; cách <TEN_CONG_TY> đẩy bài KOL) thì không áp dụng, vì mục đích là đẩy đúng bài đó |
-| ND02 | Giữ chân 6 giây đầu | Trung bình | T08 | `tiktok_ads_performance` `level: "ad"`: tỉ lệ = `video_6s_count` / `video_play_count` | Mẫu chi nhiều có tỉ lệ nằm trong nhóm 25% thấp nhất của chính advertiser |
-| ND03 | Chi phí mỗi engaged view | Cao | T18 | `tiktok_ads_performance` `level: "ad"` (`cost_per_engaged_view`) | Mẫu mục tiêu `VIDEO_VIEWS` chi nhiều có chi phí mỗi engaged view cao gấp đôi trung vị các mẫu cùng mục tiêu của advertiser (tạm) |
-| ND04 | Xem hết video | Tham khảo | T19 | `tiktok_ads_performance` `level: "ad"`: tỉ lệ = `video_complete_count` / `video_play_count` | Mẫu chi nhiều có tỉ lệ nằm trong nhóm 25% thấp nhất của chính advertiser. backend MCP chưa có độ dài video, mà video dài thì tỉ lệ xem hết thấp, nên mục này chỉ để tham khảo; đọc cùng ND03. Mẫu LIVE (`ad_format: LIVE_CONTENT`): không áp dụng |
-| ND05 | Mệt mỏi nội dung | Cao | T09 | `tiktok_ads_performance` `level: "ad"`, `compare_previous: true` (`cost_per_engaged_view_change_pct`, `spend_change_pct`, `prev_spend_total`) | Mẫu chi nhiều có chi phí mỗi engaged view tăng từ 30% so với kỳ trước cùng độ dài, trong khi chi tiêu chỉ đổi trong khoảng ±30% (tạm). Chi tiêu tăng hơn 30% thì chưa kết luận được là mệt (tăng chi cũng làm giá đắt lên): ghi **chưa kiểm được** và nêu trong phần nhận xét. Kỳ trước chi dưới 5.000.000 VNĐ (mẫu mới): không áp dụng |
-| ND06 | Tỉ trọng Spark Ads | Tham khảo | T07, T10 | `tiktok_ads_performance` `level: "ad"` (`identity_type`) | Không có ngưỡng không đạt. Ghi tỉ trọng chi tiêu của mẫu đăng từ tài khoản TikTok (`BC_AUTH_TT`, `TT_USER`, `AUTH_CODE`) so với mẫu tải lên (`CUSTOMIZED_USER`), kèm chi phí mỗi engaged view của từng loại |
-| ND07 | Video dọc, vùng an toàn, nhạc, chú thích, nút kêu gọi | Trung bình | T06, T22–T25 | Chưa có: backend MCP chưa đọc kích thước video, âm thanh và nút kêu gọi | Luôn **chưa kiểm được** |
+| ND01 | Enough creatives per ad group | Medium | T05 | `tiktok_ads_performance` with `level: "ad"`. Count creatives with spend by `adgroup_id` | An ad group spending at least 10% of advertiser spend has only 1 running creative, leaving no backup for fatigue (provisional). Not applicable to groups promoting a specific Spark Ads post (`identity_type` `BC_AUTH_TT`, `TT_USER`, `AUTH_CODE`, as <COMPANY_NAME> does with KOL posts), since the objective is to promote that exact post |
+| ND02 | Retention through the first 6 seconds | Medium | T08 | `tiktok_ads_performance` with `level: "ad"`. Rate = `video_6s_count` / `video_play_count` | A high-spend creative is in the advertiser's bottom 25% by this rate |
+| ND03 | Cost per engaged view | High | T18 | `tiktok_ads_performance` with `level: "ad"` (`cost_per_engaged_view`) | A high-spend `VIDEO_VIEWS` creative has twice the median cost per engaged view for the advertiser's creatives with the same objective (provisional) |
+| ND04 | Video completion | Informational | T19 | `tiktok_ads_performance` with `level: "ad"`. Rate = `video_complete_count` / `video_play_count` | A high-spend creative is in the advertiser's bottom 25% by this rate. The MCP backend lacks video duration and longer videos have lower completion rates, so use this for context with ND03. Not applicable to LIVE creatives (`ad_format: LIVE_CONTENT`) |
+| ND05 | Creative fatigue | High | T09 | `tiktok_ads_performance` with `level: "ad"` and `compare_previous: true` (`cost_per_engaged_view_change_pct`, `spend_change_pct`, `prev_spend_total`) | A high-spend creative's cost per engaged view rose by at least 30% versus the prior period of equal length, while spend changed within ±30% (provisional). If spend rose by more than 30%, higher spend itself can raise costs, so mark **unable to verify** and explain in the findings. Not applicable if prior spend was below 5.000.000 VND (new creative) |
+| ND06 | Spark Ads share | Informational | T07, T10 | `tiktok_ads_performance` with `level: "ad"` (`identity_type`) | No failure threshold. Report spend share for creatives posted from TikTok accounts (`BC_AUTH_TT`, `TT_USER`, `AUTH_CODE`) versus uploaded creatives (`CUSTOMIZED_USER`), with the cost per engaged view for each |
+| ND07 | Vertical video, safe zone, music, captions, CTA button | Medium | T06, T22–T25 | Unavailable. The MCP backend does not read video dimensions, audio, or CTA buttons | Always **unable to verify** |
 
-## 3. Cấu trúc và ngân sách
+## 3. Structure and budget
 
-| Mã | Mục | Mức | claude-ads | Kiểm bằng | Không đạt khi |
+| ID | Check | Severity | claude-ads | Evidence | Fails when |
 |---|---|---|---|---|---|
-| CT01 | Tên campaign nhận ra được mục đích | Trung bình | T03 | `tiktok_ads_performance` `level: "campaign"` (`campaign_name`, `objective_type`) | Campaign chi nhiều mà tên không cho biết mục đích (nhận diện, sản phẩm, đợt sale, LIVE): không chấm đúng mục tiêu được |
-| CT02 | Campaign chạm trần ngân sách | Cao | T12 | `tiktok_ads_performance` `level: "campaign"` (`secondary_status`, `budget_mode`, `budget`) | Campaign đang bật có `secondary_status: CAMPAIGN_STATUS_BUDGET_EXCEED` mà vẫn được kỳ vọng phân phối trong kỳ |
-| CT03 | Chi tiêu bị chia mỏng | Trung bình | T03 | `tiktok_ads_performance` `level: "campaign"` | Một advertiser có từ 5 campaign cùng mục tiêu chạy song song, mỗi campaign dưới 10% chi tiêu của advertiser (tạm) |
-| CT04 | Chiến lược giá thầu, giai đoạn học, ngân sách nhóm | Cao | T11, T13 | Chưa có: backend MCP đã lưu giá thầu và ngân sách nhóm (bảng `tiktok_ads_adgroups`) nhưng chưa có tool đọc; TikTok không trả trạng thái học qua báo cáo | Luôn **chưa kiểm được** |
+| CT01 | Campaign name indicates purpose | Medium | T03 | `tiktok_ads_performance` with `level: "campaign"` (`campaign_name`, `objective_type`) | A high-spend campaign's name does not show its purpose (awareness, product, sale, LIVE), preventing objective-based assessment |
+| CT02 | Campaign reaches its budget cap | High | T12 | `tiktok_ads_performance` with `level: "campaign"` (`secondary_status`, `budget_mode`, `budget`) | An enabled campaign has `secondary_status: CAMPAIGN_STATUS_BUDGET_EXCEED` while it is still expected to deliver in the period |
+| CT03 | Spend is spread too thin | Medium | T03 | `tiktok_ads_performance` with `level: "campaign"` | An advertiser runs at least 5 campaigns in parallel with the same objective, each below 10% of advertiser spend (provisional) |
+| CT04 | Bid strategy, learning phase, and ad group budget | High | T11, T13 | Unavailable. The MCP backend stores ad group bids and budgets (`tiktok_ads_adgroups`) but has no tool to read them. TikTok reports omit learning status | Always **unable to verify** |
 
-## 4. Phân phối và tệp khách
+## 4. Delivery and audience
 
-| Mã | Mục | Mức | claude-ads | Kiểm bằng | Không đạt khi |
+| ID | Check | Severity | claude-ads | Evidence | Fails when |
 |---|---|---|---|---|---|
-| PP01 | Vị trí hiển thị | Trung bình | T15 | `tiktok_ads_audience` `breakdown: "placement"` | Vị trí chiếm từ 20% chi tiêu có chi phí mỗi engaged view cao gấp đôi vị trí chi nhiều nhất (tạm) |
-| PP02 | Khung giờ | Tham khảo | T16 | `tiktok_ads_audience` `breakdown: "hour"` | Từ 15% chi tiêu rơi vào các giờ có chi phí mỗi engaged view cao gấp đôi trung vị các giờ (tạm). Chỉ là gợi ý xem lại lịch chạy, không phải lỗi |
-| PP03 | Tệp tuổi và giới tính | Trung bình | | `tiktok_ads_audience` `breakdown: "age_gender"` (`spend_share_pct`, `cost_per_engaged_view`) | Nhóm tuổi và giới tính chiếm từ 20% chi tiêu có chi phí mỗi engaged view cao hơn 1,5 lần mức chung của advertiser (tạm). Không xét CTR: quảng cáo `VIDEO_VIEWS` gần như không có click |
-| PP04 | CTR so với chính tài khoản | Trung bình | T17 | `tiktok_ads_performance` `level: "campaign"` (`ctr_pct`) | Campaign `TRAFFIC` hoặc mục tiêu chuyển đổi chi nhiều có CTR nằm trong nhóm 25% thấp nhất của các campaign cùng mục tiêu trong advertiser. Không dùng ngưỡng CTR chung của ngành. Campaign `VIDEO_VIEWS`, `REACH`: không áp dụng (CTR gần 0 là bình thường) |
-| PP05 | Tần suất hiển thị | Trung bình | | Chưa có: `reach_daily_sum` là tổng reach theo ngày, không ra số người duy nhất | Luôn **chưa kiểm được** |
+| PP01 | Placement | Medium | T15 | `tiktok_ads_audience` with `breakdown: "placement"` | A placement accounting for at least 20% of spend has twice the cost per engaged view of the highest-spend placement (provisional) |
+| PP02 | Time slot | Informational | T16 | `tiktok_ads_audience` with `breakdown: "hour"` | At least 15% of spend falls in hours where cost per engaged view is twice the median across hours (provisional). Treat this as a reason to review the schedule |
+| PP03 | Age and gender segments | Medium | | `tiktok_ads_audience` with `breakdown: "age_gender"` (`spend_share_pct`, `cost_per_engaged_view`) | An age and gender segment accounting for at least 20% of spend has more than 1,5 times the advertiser's overall cost per engaged view (provisional). Exclude CTR because `VIDEO_VIEWS` ads generate almost no clicks |
+| PP04 | CTR against the account benchmark | Medium | T17 | `tiktok_ads_performance` with `level: "campaign"` (`ctr_pct`) | A high-spend `TRAFFIC` or conversion campaign ranks in the bottom 25% for CTR among campaigns with the same objective within the advertiser. Avoid industry-wide CTR thresholds. Not applicable to `VIDEO_VIEWS` or `REACH`, for which near-zero CTR is normal |
+| PP05 | Delivery frequency | Medium | | Unavailable. `reach_daily_sum` sums daily reach and cannot identify unique people | Always **unable to verify** |
 
-## 5. GMV Max và TikTok Shop
+## 5. GMV Max and TikTok Shop
 
-GMV Max chỉ chạy trên advertiser <TEN_TAI_KHOAN_CO_GMV_MAX>. ROI GMV Max là cách TikTok quy đơn, không phải lợi nhuận; chỉ so ROI giữa các campaign GMV Max với nhau hoặc với kỳ trước.
+GMV Max runs only on advertiser <GMV_MAX_ACCOUNT_NAME>. GMV Max ROI reflects TikTok order attribution and does not measure profit. Compare only between GMV Max campaigns or with the previous period.
 
-| Mã | Mục | Mức | claude-ads | Kiểm bằng | Không đạt khi |
+| ID | Check | Severity | claude-ads | Evidence | Fails when |
 |---|---|---|---|---|---|
-| GM01 | ROI theo campaign | Cao | T-GM1 | `tiktok_ads_gmv_max` `group_by: "campaign"` (`roi_gmv_max`, `order_count`) | Campaign chiếm từ 10% chi phí GMV Max có `roi_gmv_max` thấp hơn một nửa ROI chung của GMV Max trong kỳ (`summary.roi_gmv_max`) (tạm). Campaign dưới 30 đơn: chưa kiểm được vì mẫu nhỏ |
-| GM02 | ROI theo thời gian | Cao | T-GM1 | `tiktok_ads_gmv_max` `group_by: "week"` | ROI tuần gần nhất đủ ngày giảm từ 20% so với trung bình các tuần trước trong khi chi phí tăng, hoặc ROI giảm ở cả 2 tuần đủ ngày gần nhất so với tuần liền trước (tạm). Bỏ tuần đầu và tuần cuối không đủ 7 ngày. Tuần có ngày sale lớn (10.10, 11.11, 12.12) thì so với tuần sale trước đó, không so với tuần thường |
-| GM03 | Cân đối LIVE và sản phẩm | Trung bình | T20, T21 | `tiktok_ads_gmv_max` `group_by: "promotion_type"` (`cost_per_order`) | Loại chiếm phần lớn chi phí có chi phí mỗi đơn cao gấp 1,5 lần loại còn lại (tạm). Mỗi loại cần từ 30 đơn; chỉ chạy một loại thì không áp dụng |
+| GM01 | ROI by campaign | High | T-GM1 | `tiktok_ads_gmv_max` with `group_by: "campaign"` (`roi_gmv_max`, `order_count`) | A campaign accounting for at least 10% of GMV Max cost has `roi_gmv_max` below half the period's overall GMV Max ROI (`summary.roi_gmv_max`) (provisional). Under 30 orders, mark unable to verify due to small sample size |
+| GM02 | ROI over time | High | T-GM1 | `tiktok_ads_gmv_max` with `group_by: "week"` | ROI in the latest complete week fell by at least 20% from the prior weeks' average while cost rose, or ROI fell week over week in each of the 2 latest complete weeks (provisional). Exclude first or last weeks with fewer than 7 days. Compare weeks with major sales (10.10, 11.11, 12.12) to the previous sale week |
+| GM03 | Balance between LIVE and product | Medium | T20, T21 | `tiktok_ads_gmv_max` with `group_by: "promotion_type"` (`cost_per_order`) | The type accounting for most cost has 1,5 times the other type's cost per order (provisional). Each type needs at least 30 orders. Not applicable when only one type is running |
 
-## 6. Chính sách và trạng thái
+## 6. Policy and status
 
-| Mã | Mục | Mức | claude-ads | Kiểm bằng | Không đạt khi |
+| ID | Check | Severity | claude-ads | Evidence | Fails when |
 |---|---|---|---|---|---|
-| CS01 | Mẫu không được duyệt | Cao | | `tiktok_ads_performance` `level: "ad"` (`secondary_status`) | Mẫu có chi tiêu trong kỳ mà trạng thái hiện tại là không duyệt (`AD_STATUS_NOT_APPROVE`). Trạng thái lấy theo lần đồng bộ thuộc tính gần nhất. Mẫu không duyệt mà chưa từng chi tiêu trong kỳ thì tool không trả về |
-| CS02 | Trạng thái tài khoản quảng cáo, số dư, thanh toán | Nghiêm trọng | | Chưa có: backend MCP chưa đọc trạng thái advertiser | Luôn **chưa kiểm được** |
+| CS01 | Disapproved creatives | High | | `tiktok_ads_performance` with `level: "ad"` (`secondary_status`) | A creative with spend in the period is now disapproved (`AD_STATUS_NOT_APPROVE`). Status comes from the latest attribute sync. The tool omits disapproved creatives that had no spend in the period |
+| CS02 | Ad account status, balance, and payments | Critical | | Unavailable. The MCP backend does not read advertiser status | Always **unable to verify** |
 
-## Không chấm
+## Items excluded from scoring
 
-Các mục còn lại trong danh mục của claude-ads là tính năng mới hoặc theo thị trường: Smart+ (T04, T31–T34), Search Ads (T14, T-SR1, T37), TikTok Ads MCP và Skills (T29, T30), Symphony, TopReach, Branded Buzz, Mini Series, Collage Carousel, One Asset Manager, Pulse, Market Scope, TikTok GO, gói không quảng cáo ở Anh, mở rộng GMV Max ra thị trường khác (T35–T46). Không chấm: không dùng tính năng không phải lỗi. Chỉ nêu khi người dùng hỏi, và kiểm tra lại tính năng đó có ở Việt Nam hay không trước khi gợi ý.
+The remaining claude-ads items cover new or market-specific features: Smart+ (T04, T31–T34), Search Ads (T14, T-SR1, T37), TikTok Ads MCP and Skills (T29, T30), Symphony, TopReach, Branded Buzz, Mini Series, Collage Carousel, One Asset Manager, Pulse, Market Scope, TikTok GO, the UK ad-free plan, and GMV Max expansion to other markets (T35–T46). Omit these from scoring because choosing not to use a feature is not a fault. Mention them only when asked and verify availability in Vietnam before recommending one.

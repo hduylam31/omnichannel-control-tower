@@ -1,15 +1,15 @@
 #!/usr/bin/env node
-// Dựng dashboard HTML (một file, không tải gì từ internet) từ bản mô tả JSON. Tạo: 21/10/2026 (giờ VN). Dùng trong plugin `omnichannel-control-tower` (skill present-results).
+// Build an HTML dashboard from a JSON specification as a single file with no internet downloads. Created 21/10/2026 (Vietnam time). Used in the `omnichannel-control-tower` plugin (present-results skill).
 //
 //   node dashboard.mjs <spec.json> [--out reports/ten.html]
 //
-// Claude chỉ điền bản mô tả (KPI, biểu đồ, bảng, nhận định, cảnh báo, nguồn); script lo giao diện để mọi dashboard cùng một chuẩn:
-// - Bảng màu mặc định, dùng chung với mẫu artifact của skill present-results (sửa 21/10/2026): chuỗi 1 xanh navy #2a2b86, chuỗi 2 vàng #fcaf16, rồi xanh ngọc, tím;
-//   font Montserrat nếu máy đã cài (không tải font từ mạng), không có thì dùng font hệ thống. Chữ và nhãn dùng màu chữ, không dùng màu dữ liệu.
-// - Một trục y, nét mảnh, đầu cột bo 4px, khe 2px giữa các phần; có chú thích khi ≥ 2 chuỗi, tooltip khi rê chuột hoặc dùng phím mũi tên,
-//   và mọi biểu đồ có "Xem dạng bảng" (màu vàng dưới 3:1 trên nền sáng nên bắt buộc có).
-// - Số kiểu Việt Nam (1.234.567 VNĐ, 3,2%), ngày DD/MM/YYYY; luôn có khối Giới hạn của số và Nguồn ở cuối.
-// - Nhãn lấy từ dữ liệu được escape khi dựng HTML; tooltip gán bằng textContent.
+// Claude fills in the specification (KPIs, charts, tables, findings, warnings, sources). The script renders the interface so every dashboard follows the same standard.
+// - The default palette matches the present-results artifact template (updated 21/10/2026). Series 1 is blue #2466DB, series 2 is orange #E8743B, followed by teal and purple.
+//   Use the system font stack. No fonts are downloaded. Use the text color for text and labels.
+// - Use one y-axis, thin strokes, 4px rounded bar ends, and 2px gaps between segments. Show a legend for ≥ 2 series and tooltips on hover or with arrow keys.
+//   Every chart offers "View as table" so every value stays readable without relying on color.
+// - Use Vietnamese number formatting (1.234.567 VND, 3,2%) and DD/MM/YYYY dates. Always include Data limitations and Sources at the end.
+// - Escape data labels when rendering HTML and set tooltip text with textContent.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,92 +17,92 @@ import { pathToFileURL } from 'node:url';
 
 export const FORMATS = ['vnd', 'number', 'pct', 'ratio', 'text', 'date'];
 const BLOCKS = ['line', 'bar', 'stacked_bar', 'table', 'insights', 'text'];
-const CONFIDENCE = { 'cao': 'good', 'trung bình': 'warning', 'thấp': 'critical' };
-// Trạng thái mục kiểm tra (skill meta-ads-audit): cột bảng format "status" hiện thành nhãn màu kèm biểu tượng, phần cột chồng có thể tô theo tone
-const STATUS = { 'đạt': 'good', 'không đạt': 'critical', 'chưa kiểm được': 'warning', 'không áp dụng': 'neutral' };
+const CONFIDENCE = { 'high': 'good', 'medium': 'warning', 'low': 'critical' };
+// Checklist status (meta-ads-audit skill). Table columns with format "status" display colored labels with icons. Stacked bar segments can use tone for their color.
+const STATUS = { 'pass': 'good', 'fail': 'critical', 'unable to verify': 'warning', 'not applicable': 'neutral' };
 const TONES = ['good', 'warning', 'critical', 'neutral'];
 const seriesColor = (s, i) => (s.tone ? `var(--st-${s.tone})` : `var(--s${i + 1})`);
 const darkText = (s, i) => (s.tone ? ['warning', 'neutral'].includes(s.tone) : i === 1);
 
-// ---------- Kiểm tra bản mô tả: trả danh sách lỗi (rỗng = hợp lệ) ----------
+// ---------- Validate the specification and return a list of errors (empty = valid) ----------
 export function validateSpec(spec) {
   const errors = [];
   const err = (where, msg) => errors.push(`${where}: ${msg}`);
-  if (!spec || typeof spec !== 'object') return ['spec: phải là object JSON'];
-  if (!spec.title || typeof spec.title !== 'string') err('title', 'bắt buộc, kiểu chuỗi');
-  const fmtOk = (f, where) => { if (f !== undefined && !FORMATS.includes(f)) err(where, `format chỉ nhận ${FORMATS.join(', ')}`); };
+  if (!spec || typeof spec !== 'object') return ['spec: must be a JSON object'];
+  if (!spec.title || typeof spec.title !== 'string') err('title', 'required and must be a string');
+  const fmtOk = (f, where) => { if (f !== undefined && !FORMATS.includes(f)) err(where, `format only accepts ${FORMATS.join(', ')}`); };
   const num = (v) => v === null || (typeof v === 'number' && Number.isFinite(v));
   for (const [i, k] of (spec.kpis || []).entries()) {
-    if (!k.label) err(`kpis[${i}]`, 'thiếu label');
-    if (!num(k.value)) err(`kpis[${i}].value`, 'phải là số hoặc null');
-    if (k.delta_pct !== undefined && !num(k.delta_pct)) err(`kpis[${i}].delta_pct`, 'phải là số hoặc null');
+    if (!k.label) err(`kpis[${i}]`, 'missing label');
+    if (!num(k.value)) err(`kpis[${i}].value`, 'must be a number or null');
+    if (k.delta_pct !== undefined && !num(k.delta_pct)) err(`kpis[${i}].delta_pct`, 'must be a number or null');
     fmtOk(k.format, `kpis[${i}]`);
   }
-  if (!Array.isArray(spec.blocks) || !spec.blocks.length) err('blocks', 'cần ít nhất một khối');
+  if (!Array.isArray(spec.blocks) || !spec.blocks.length) err('blocks', 'requires at least one block');
   for (const [i, b] of (spec.blocks || []).entries()) {
     const w = `blocks[${i}]${b?.title ? ` "${b.title}"` : ''}`;
-    if (!BLOCKS.includes(b?.type)) { err(w, `type chỉ nhận ${BLOCKS.join(', ')}`); continue; }
+    if (!BLOCKS.includes(b?.type)) { err(w, `type only accepts ${BLOCKS.join(', ')}`); continue; }
     fmtOk(b.format, w);
-    if (['line', 'bar', 'stacked_bar', 'table'].includes(b.type) && !b.title) err(w, 'biểu đồ và bảng cần title');
+    if (['line', 'bar', 'stacked_bar', 'table'].includes(b.type) && !b.title) err(w, 'charts and tables require a title');
     if (b.type === 'line') {
-      if (!Array.isArray(b.x) || b.x.length < 2) err(w, 'x cần ≥ 2 mốc');
-      if (!Array.isArray(b.series) || !b.series.length) err(w, 'series cần ≥ 1 chuỗi');
-      else if (b.series.length > 4) err(w, 'tối đa 4 chuỗi trên một biểu đồ đường: gộp phần còn lại thành "Khác" hoặc tách biểu đồ');
+      if (!Array.isArray(b.x) || b.x.length < 2) err(w, 'x requires ≥ 2 points');
+      if (!Array.isArray(b.series) || !b.series.length) err(w, 'series requires ≥ 1 series');
+      else if (b.series.length > 4) err(w, 'a line chart supports up to 4 series: group the rest as "Other" or split the chart');
       for (const [j, s] of (b.series || []).entries()) {
-        if (!s.name) err(`${w}.series[${j}]`, 'thiếu name');
-        if (!Array.isArray(s.values) || s.values.length !== (b.x || []).length) err(`${w}.series[${j}]`, `values phải có đúng ${(b.x || []).length} phần tử như x`);
-        else if (!s.values.every(num)) err(`${w}.series[${j}]`, 'values chỉ gồm số hoặc null');
+        if (!s.name) err(`${w}.series[${j}]`, 'missing name');
+        if (!Array.isArray(s.values) || s.values.length !== (b.x || []).length) err(`${w}.series[${j}]`, `values must contain exactly ${(b.x || []).length} elements to match x`);
+        else if (!s.values.every(num)) err(`${w}.series[${j}]`, 'values may only contain numbers or null');
       }
     }
     if (b.type === 'bar') {
-      if (!Array.isArray(b.items) || !b.items.length) err(w, 'items cần ≥ 1 dòng');
-      else if (b.items.length > 25) err(w, 'tối đa 25 dòng: chỉ giữ top, phần còn lại để trong bảng');
+      if (!Array.isArray(b.items) || !b.items.length) err(w, 'items requires ≥ 1 row');
+      else if (b.items.length > 25) err(w, 'up to 25 rows: keep the top entries here and put the rest in a table');
       for (const [j, it] of (b.items || []).entries()) {
-        if (it.label === undefined || it.label === '') err(`${w}.items[${j}]`, 'thiếu label');
-        if (!num(it.value)) err(`${w}.items[${j}]`, 'value phải là số hoặc null');
+        if (it.label === undefined || it.label === '') err(`${w}.items[${j}]`, 'missing label');
+        if (!num(it.value)) err(`${w}.items[${j}]`, 'value must be a number or null');
       }
     }
     if (b.type === 'stacked_bar') {
-      if (!Array.isArray(b.categories) || !b.categories.length) err(w, 'categories cần ≥ 1');
-      else if (b.categories.length > 20) err(w, 'tối đa 20 dòng');
-      if (!Array.isArray(b.series) || b.series.length < 2) err(w, 'series cần ≥ 2 phần');
-      else if (b.series.length > 4) err(w, 'tối đa 4 phần: gộp phần còn lại thành "Khác"');
+      if (!Array.isArray(b.categories) || !b.categories.length) err(w, 'categories requires ≥ 1 entry');
+      else if (b.categories.length > 20) err(w, 'up to 20 rows');
+      if (!Array.isArray(b.series) || b.series.length < 2) err(w, 'series requires ≥ 2 segments');
+      else if (b.series.length > 4) err(w, 'up to 4 segments: group the rest as "Other"');
       for (const [j, s] of (b.series || []).entries()) {
-        if (!s.name) err(`${w}.series[${j}]`, 'thiếu name');
-        if (s.tone !== undefined && !TONES.includes(s.tone)) err(`${w}.series[${j}]`, `tone chỉ nhận ${TONES.join(', ')}`);
-        if (!Array.isArray(s.values) || s.values.length !== (b.categories || []).length) err(`${w}.series[${j}]`, `values phải có đúng ${(b.categories || []).length} phần tử như categories`);
-        else if (!s.values.every((v) => num(v) && (v === null || v >= 0))) err(`${w}.series[${j}]`, 'values phải là số không âm hoặc null');
+        if (!s.name) err(`${w}.series[${j}]`, 'missing name');
+        if (s.tone !== undefined && !TONES.includes(s.tone)) err(`${w}.series[${j}]`, `tone only accepts ${TONES.join(', ')}`);
+        if (!Array.isArray(s.values) || s.values.length !== (b.categories || []).length) err(`${w}.series[${j}]`, `values must contain exactly ${(b.categories || []).length} elements to match categories`);
+        else if (!s.values.every((v) => num(v) && (v === null || v >= 0))) err(`${w}.series[${j}]`, 'values must be nonnegative numbers or null');
       }
     }
     if (b.type === 'table') {
-      if (!Array.isArray(b.columns) || !b.columns.length) err(w, 'columns cần ≥ 1 cột');
+      if (!Array.isArray(b.columns) || !b.columns.length) err(w, 'columns requires ≥ 1 column');
       for (const [j, c] of (b.columns || []).entries()) {
-        if (!c.key || !c.label) err(`${w}.columns[${j}]`, 'cần key và label');
+        if (!c.key || !c.label) err(`${w}.columns[${j}]`, 'requires key and label');
         if (c.format === 'status') {
           for (const [k, r] of (Array.isArray(b.rows) ? b.rows : []).entries()) {
             const v = r?.[c.key];
-            if (v !== null && v !== undefined && v !== '' && !(String(v).toLowerCase() in STATUS)) err(`${w}.rows[${k}].${c.key}`, `trạng thái chỉ nhận: ${Object.keys(STATUS).join(', ')}`);
+            if (v !== null && v !== undefined && v !== '' && !(String(v).toLowerCase() in STATUS)) err(`${w}.rows[${k}].${c.key}`, `status only accepts: ${Object.keys(STATUS).join(', ')}`);
           }
         } else fmtOk(c.format, `${w}.columns[${j}]`);
       }
-      if (!Array.isArray(b.rows)) err(w, 'rows phải là mảng');
-      else if (b.rows.length > 300) err(w, 'tối đa 300 dòng');
+      if (!Array.isArray(b.rows)) err(w, 'rows must be an array');
+      else if (b.rows.length > 300) err(w, 'up to 300 rows');
     }
     if (b.type === 'insights') {
-      if (!Array.isArray(b.items) || !b.items.length) err(w, 'items cần ≥ 1 nhận định');
+      if (!Array.isArray(b.items) || !b.items.length) err(w, 'items requires ≥ 1 finding');
       for (const [j, it] of (b.items || []).entries()) {
-        if (!it.text) err(`${w}.items[${j}]`, 'thiếu text');
-        if (it.confidence !== undefined && !(it.confidence in CONFIDENCE)) err(`${w}.items[${j}]`, 'confidence chỉ nhận: cao, trung bình, thấp');
-        if (it.kind !== undefined && !['finding', 'action', 'warning'].includes(it.kind)) err(`${w}.items[${j}]`, 'kind chỉ nhận: finding, action, warning');
+        if (!it.text) err(`${w}.items[${j}]`, 'missing text');
+        if (it.confidence !== undefined && !(String(it.confidence).toLowerCase() in CONFIDENCE)) err(`${w}.items[${j}]`, 'confidence only accepts: high, medium, low');
+        if (it.kind !== undefined && !['finding', 'action', 'warning'].includes(it.kind)) err(`${w}.items[${j}]`, 'kind only accepts: finding, action, warning');
       }
     }
-    if (b.type === 'text' && !b.body) err(w, 'thiếu body');
+    if (b.type === 'text' && !b.body) err(w, 'missing body');
   }
-  for (const k of ['warnings', 'sources']) if (spec[k] !== undefined && !Array.isArray(spec[k])) err(k, 'phải là mảng chuỗi');
+  for (const k of ['warnings', 'sources']) if (spec[k] !== undefined && !Array.isArray(spec[k])) err(k, 'must be an array of strings');
   return errors;
 }
 
-// ---------- Định dạng số kiểu Việt Nam ----------
+// ---------- Vietnamese number formatting ----------
 const nf = (d) => new Intl.NumberFormat('vi-VN', { maximumFractionDigits: d, minimumFractionDigits: 0 });
 const dateVN = (s) => (/^\d{4}-\d{2}-\d{2}$/.test(String(s)) ? `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}` : String(s));
 export function fmt(v, format = 'number', compact = false) {
@@ -115,19 +115,19 @@ export function fmt(v, format = 'number', compact = false) {
   if (format === 'ratio') return nf(2).format(n);
   if (compact || (format === 'vnd' && Math.abs(n) >= 1e9)) {
     const a = Math.abs(n);
-    const unit = a >= 1e9 ? [1e9, ' tỷ'] : a >= 1e6 ? [1e6, ' tr'] : a >= 1e3 ? [1e3, ' N'] : [1, ''];
+    const unit = a >= 1e9 ? [1e9, ' bn'] : a >= 1e6 ? [1e6, ' m'] : a >= 1e3 ? [1e3, ' k'] : [1, ''];
     const s = nf(unit[0] === 1 ? 0 : a / unit[0] >= 100 ? 0 : 1).format(n / unit[0]) + unit[1];
-    return format === 'vnd' ? `${s}${compact ? '' : ' VNĐ'}` : s;
+    return format === 'vnd' ? `${s}${compact ? '' : ' VND'}` : s;
   }
-  return format === 'vnd' ? `${nf(0).format(n)} VNĐ` : nf(n % 1 === 0 ? 0 : 2).format(n);
+  return format === 'vnd' ? `${nf(0).format(n)} VND` : nf(n % 1 === 0 ? 0 : 2).format(n);
 }
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const jsonForScript = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
-const textWidth = (s, px = 12) => String(s).length * px * 0.56; // ước lượng, đủ để quyết định nhãn có vừa không
+const textWidth = (s, px = 12) => String(s).length * px * 0.56; // estimate used to determine whether the label fits
 const clip = (s, n = 34) => (String(s).length > n ? String(s).slice(0, n - 1) + '…' : String(s));
 
-// Mốc trục y "tròn"
+// Round y-axis tick values
 function niceTicks(min, max, count = 4) {
   if (min === max) { max = min === 0 ? 1 : min * 1.1; }
   const span = max - min;
@@ -141,11 +141,11 @@ function niceTicks(min, max, count = 4) {
 }
 
 let uid = 0;
-const tableView = (headers, rows) => `<details class="tv"><summary>Xem dạng bảng</summary><div class="tw"><table><thead><tr>${headers.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => `<td${i ? ' class="n"' : ''}>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
+const tableView = (headers, rows) => `<details class="tv"><summary>View as table</summary><div class="tw"><table><thead><tr>${headers.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => `<td${i ? ' class="n"' : ''}>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
 const legend = (series, shape) => (series.length < 2 ? '' : `<div class="lg">${series.map((s, i) => `<span><i class="k ${shape}" style="--c:${seriesColor(s, i)}"></i>${esc(s.name)}</span>`).join('')}</div>`);
 const cardHead = (b) => `<h3>${esc(b.title)}</h3>${b.subtitle ? `<p class="sub">${esc(b.subtitle)}</p>` : ''}`;
 
-// ---------- Biểu đồ đường ----------
+// ---------- Line chart ----------
 function lineChart(b) {
   const id = `c${++uid}`, f = b.format || 'number';
   const W = 640, H = 260, L = 64, R = 96, T = 14, B = 30, pw = W - L - R, ph = H - T - B;
@@ -170,16 +170,16 @@ function lineChart(b) {
     const li = s.values.map((v, i) => [i, v]).filter(([, v]) => v !== null).at(-1);
     if (li) { svg += `<circle class="dot" style="--c:var(--s${si + 1})" cx="${X(li[0])}" cy="${Y(li[1])}" r="4"/>`; ends.push({ y: Y(li[1]), text: b.series.length === 1 ? fmt(li[1], f, true) : `${clip(s.name, 12)}: ${fmt(li[1], f, true)}`, x: X(li[0]) }); }
   });
-  // Nhãn cuối đường: chỉ khi không chồng nhau (không đẩy nhãn lệch khỏi đường; chồng thì để chú thích và tooltip)
+  // Show end-of-line labels only when they fit without overlap or displacement. Otherwise rely on the legend and tooltips.
   const sorted = [...ends].sort((a, c) => a.y - c.y);
   if (!sorted.some((e, i) => i && e.y - sorted[i - 1].y < 14)) svg += ends.map((e) => `<text class="end" x="${e.x + 8}" y="${e.y + 4}">${esc(e.text)}</text>`).join('');
   svg += `<line class="xh" x1="0" x2="0" y1="${T}" y2="${T + ph}" visibility="hidden"/><rect class="hit" x="${L}" y="${T}" width="${pw}" height="${ph}"/>`;
   const data = { kind: 'line', x: b.x.map(dateVN), xs: b.x.map((_, i) => X(i)), series: b.series.map((s, i) => ({ name: s.name, values: s.values.map((v) => fmt(v, f)), color: i + 1 })), W };
   const rows = b.x.map((x, i) => [dateVN(x), ...b.series.map((s) => fmt(s.values[i], f))]);
-  return `<figure class="card" id="${id}">${cardHead(b)}${legend(b.series, 'line')}<div class="plot"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(b.title)}" tabindex="0">${svg}</svg><div class="tt" hidden></div></div>${tableView(['Mốc', ...b.series.map((s) => s.name)], rows)}<script type="application/json" class="cd">${jsonForScript(data)}</script></figure>`;
+  return `<figure class="card" id="${id}">${cardHead(b)}${legend(b.series, 'line')}<div class="plot"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(b.title)}" tabindex="0">${svg}</svg><div class="tt" hidden></div></div>${tableView(['Point', ...b.series.map((s) => s.name)], rows)}<script type="application/json" class="cd">${jsonForScript(data)}</script></figure>`;
 }
 
-// ---------- Cột ngang (xếp hạng) ----------
+// ---------- Horizontal bars (ranking) ----------
 function barChart(b) {
   const id = `c${++uid}`, f = b.format || 'number';
   const labelW = Math.min(240, Math.max(80, ...b.items.map((it) => textWidth(clip(it.label)))) + 12);
@@ -204,10 +204,10 @@ function barChart(b) {
   });
   const hasNote = b.items.some((it) => it.note);
   const data = { kind: 'bar', items: b.items.map((it) => ({ label: String(it.label), value: fmt(it.value, f), note: it.note || '' })) };
-  return `<figure class="card" id="${id}">${cardHead(b)}<div class="plot"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(b.title)}">${svg}</svg><div class="tt" hidden></div></div>${tableView(['', 'Giá trị', ...(hasNote ? ['Ghi chú'] : [])], b.items.map((it) => [it.label, fmt(it.value, f), ...(hasNote ? [it.note || ''] : [])]))}<script type="application/json" class="cd">${jsonForScript(data)}</script></figure>`;
+  return `<figure class="card" id="${id}">${cardHead(b)}<div class="plot"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(b.title)}">${svg}</svg><div class="tt" hidden></div></div>${tableView(['', 'Value', ...(hasNote ? ['Notes'] : [])], b.items.map((it) => [it.label, fmt(it.value, f), ...(hasNote ? [it.note || ''] : [])]))}<script type="application/json" class="cd">${jsonForScript(data)}</script></figure>`;
 }
 
-// ---------- Cột ngang chồng (cơ cấu) ----------
+// ---------- Stacked horizontal bars (composition) ----------
 function stackedBar(b) {
   const id = `c${++uid}`, f = b.normalize ? 'pct' : (b.format || 'number');
   const labelW = Math.min(240, Math.max(80, ...b.categories.map((c) => textWidth(clip(c)))) + 12);
@@ -253,24 +253,24 @@ const statusBadge = (v) => {
   return `<span class="badge ${st}"><b>${ICON[st]}</b>${esc(v)}</span>`;
 };
 function insightsBlock(b) {
-  const kindLabel = { finding: 'Nhận định', action: 'Việc cần làm', warning: 'Lưu ý' };
+  const kindLabel = { finding: 'Finding', action: 'Action', warning: 'Note' };
   return `<section class="card wide ins">${b.title ? `<h3>${esc(b.title)}</h3>` : ''}<ul>${b.items.map((it) => {
-    const st = it.confidence ? CONFIDENCE[it.confidence] : null;
-    return `<li class="${esc(it.kind || 'finding')}"><span class="kind">${esc(kindLabel[it.kind || 'finding'])}</span><span class="txt">${esc(it.text)}</span>${st ? `<span class="badge ${st}"><b>${ICON[st]}</b>Tin cậy ${esc(it.confidence)}</span>` : ''}</li>`;
+    const st = it.confidence ? CONFIDENCE[String(it.confidence).toLowerCase()] : null;
+    return `<li class="${esc(it.kind || 'finding')}"><span class="kind">${esc(kindLabel[it.kind || 'finding'])}</span><span class="txt">${esc(it.text)}</span>${st ? `<span class="badge ${st}"><b>${ICON[st]}</b>Confidence: ${esc(it.confidence)}</span>` : ''}</li>`;
   }).join('')}</ul></section>`;
 }
 
-// Số KPI lớn viết gọn nhưng giữ đơn vị: 2,5 tỷ VNĐ, 350 tr VNĐ
+// Abbreviate large KPI values and retain the currency unit, for example 2,5 bn VND and 350 m VND.
 const kpiValue = (k) => {
   const f = k.format || 'number', big = Math.abs(Number(k.value)) >= 1e6;
-  return f === 'vnd' && big ? `${fmt(k.value, 'vnd', true)} VNĐ` : fmt(k.value, f, big);
+  return f === 'vnd' && big ? `${fmt(k.value, 'vnd', true)} VND` : fmt(k.value, f, big);
 };
 function kpiTiles(kpis) {
   if (!kpis?.length) return '';
   return `<section class="kpis">${kpis.map((k) => {
     let delta = '';
     if (k.delta_pct !== undefined && k.delta_pct !== null) {
-      // up_is_good: true (mặc định) tăng là tốt, false tăng là xấu, null trung tính (ví dụ chi tiêu: tăng không hẳn tốt hay xấu)
+      // up_is_good: true (default) means an increase is good, false means it is bad, and null means it is neutral (for example, higher spend may be good or bad).
       const up = k.delta_pct > 0, good = k.delta_pct === 0 || k.up_is_good === null ? null : (up === (k.up_is_good !== false));
       delta = `<span class="delta ${good === null ? '' : good ? 'good' : 'bad'}">${up ? '▲' : k.delta_pct < 0 ? '▼' : '■'} ${esc(`${k.delta_pct > 0 ? '+' : ''}${fmt(k.delta_pct, 'pct')}`)}${k.delta_label ? ` <em>${esc(k.delta_label)}</em>` : ''}</span>`;
     }
@@ -280,13 +280,13 @@ function kpiTiles(kpis) {
 
 const CSS = `
 .viz-root{color-scheme:light;--surface:#fcfcfb;--page:#f9f9f7;--ink:#0b0b0b;--ink2:#52514e;--muted:#898781;--grid:#e1e0d9;--base:#c3c2b7;--ring:rgba(11,11,11,.10);
---brand:#2A2B86;--accent:#FCAF16;--s1:#2a2b86;--s2:#fcaf16;--s3:#2e8f8a;--s4:#8a5cc7;--good:#006300;--bad:#d03b3b;--st-good:#0ca30c;--st-warning:#fab219;--st-critical:#d03b3b;--st-neutral:#c3c2b7}
-@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;--surface:#1a1a19;--page:#0d0d0d;--ink:#f0efec;--ink2:#c3c2b7;--grid:#2c2c2a;--base:#383835;--ring:rgba(255,255,255,.10);--brand:#b9bbf2;--s1:#9293ff;--s2:#fcaf16;--s3:#46b8b1;--s4:#b48ae0;--good:#0ca30c;--bad:#e66767}
+--brand:#2466DB;--accent:#E8743B;--s1:#2466DB;--s2:#E8743B;--s3:#2e8f8a;--s4:#8a5cc7;--good:#006300;--bad:#d03b3b;--st-good:#0ca30c;--st-warning:#fab219;--st-critical:#d03b3b;--st-neutral:#c3c2b7}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;--surface:#1a1a19;--page:#0d0d0d;--ink:#f0efec;--ink2:#c3c2b7;--grid:#2c2c2a;--base:#383835;--ring:rgba(255,255,255,.10);--brand:#A9C6FF;--s1:#6EA0FF;--s2:#E8743B;--s3:#46b8b1;--s4:#b48ae0;--good:#0ca30c;--bad:#e66767}
 :root:where(:not([data-theme="light"])) .viz-root .in{fill:#0b0b0b}}
-:root[data-theme="dark"] .viz-root{color-scheme:dark;--surface:#1a1a19;--page:#0d0d0d;--ink:#f0efec;--ink2:#c3c2b7;--grid:#2c2c2a;--base:#383835;--ring:rgba(255,255,255,.10);--brand:#b9bbf2;--s1:#9293ff;--s2:#fcaf16;--s3:#46b8b1;--s4:#b48ae0;--good:#0ca30c;--bad:#e66767}
+:root[data-theme="dark"] .viz-root{color-scheme:dark;--surface:#1a1a19;--page:#0d0d0d;--ink:#f0efec;--ink2:#c3c2b7;--grid:#2c2c2a;--base:#383835;--ring:rgba(255,255,255,.10);--brand:#A9C6FF;--s1:#6EA0FF;--s2:#E8743B;--s3:#46b8b1;--s4:#b48ae0;--good:#0ca30c;--bad:#e66767}
 :root[data-theme="dark"] .viz-root .in{fill:#0b0b0b}
 *{box-sizing:border-box}body{margin:0}
-.viz-root{font-family:Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--page);color:var(--ink);padding:24px;min-height:100vh;line-height:1.45}
+.viz-root{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--page);color:var(--ink);padding:24px;min-height:100vh;line-height:1.45}
 header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:3px solid var(--accent);padding-bottom:12px;margin-bottom:18px}
 h1{margin:0;font-size:22px;color:var(--brand)}h1+p{margin:4px 0 0;color:var(--ink2)}.meta{color:var(--muted);font-size:13px;margin-top:4px}
 button.theme{font:inherit;font-size:13px;background:var(--surface);color:var(--ink2);border:1px solid var(--ring);border-radius:8px;padding:6px 10px;cursor:pointer}
@@ -319,7 +319,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 @media print{button.theme,details.tv summary{display:none}}
 `;
 
-// Tooltip và rê chuột: dữ liệu từ <script type="application/json">, gán bằng textContent
+// Tooltips and hover interactions read data from <script type="application/json"> and set text with textContent.
 const JS = `
 (function(){
 var root=document.documentElement;var btn=document.querySelector('button.theme');
@@ -339,7 +339,7 @@ document.querySelectorAll('figure.card').forEach(function(fig){
     svg.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();var i=cur<0?d.xs.length-1:Math.min(d.xs.length-1,Math.max(0,cur+(e.key==='ArrowRight'?1:-1)));show(i);}if(e.key==='Escape')hide();});
   } else {
     fig.querySelectorAll('.bm').forEach(function(g){
-      function show(e){var i=+g.getAttribute('data-i');tt.replaceChildren();if(d.kind==='bar'){var it=d.items[i];tt.appendChild(el('div','h',it.label));tt.appendChild(row('Giá trị',it.value));if(it.note)tt.appendChild(el('div','h',it.note));}else{var c=d.cells[i];tt.appendChild(el('div','h',c.cat));tt.appendChild(row(c.name,c.value));if(c.raw)tt.appendChild(row('Giá trị',c.raw));}
+      function show(e){var i=+g.getAttribute('data-i');tt.replaceChildren();if(d.kind==='bar'){var it=d.items[i];tt.appendChild(el('div','h',it.label));tt.appendChild(row('Value',it.value));if(it.note)tt.appendChild(el('div','h',it.note));}else{var c=d.cells[i];tt.appendChild(el('div','h',c.cat));tt.appendChild(row(c.name,c.value));if(c.raw)tt.appendChild(row('Value',c.raw));}
         var r=plot.getBoundingClientRect(),b=g.getBoundingClientRect();var px=e&&e.clientX?e.clientX-r.left:b.left-r.left+b.width/2;place(px,b.top-r.top);}
       g.addEventListener('pointermove',show);g.addEventListener('focus',function(){show();});g.addEventListener('pointerleave',hide);g.addEventListener('blur',hide);
     });
@@ -349,28 +349,28 @@ document.querySelectorAll('figure.card').forEach(function(fig){
 
 export function renderDashboard(spec) {
   const errors = validateSpec(spec);
-  if (errors.length) throw Object.assign(new Error(`Bản mô tả dashboard chưa hợp lệ:\n- ${errors.join('\n- ')}`), { errors });
+  if (errors.length) throw Object.assign(new Error(`Invalid dashboard specification:\n- ${errors.join('\n- ')}`), { errors });
   uid = 0;
   const now = spec.generated_at || new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 16).replace('T', ' ');
   const per = spec.period ? `${dateVN(spec.period.from)} – ${dateVN(spec.period.to)}` : '';
-  const cmp = spec.compare_period ? ` · so với ${dateVN(spec.compare_period.from)} – ${dateVN(spec.compare_period.to)}` : '';
+  const cmp = spec.compare_period ? ` · vs. ${dateVN(spec.compare_period.from)} – ${dateVN(spec.compare_period.to)}` : '';
   const render = { line: lineChart, bar: barChart, stacked_bar: stackedBar, table: tableBlock, insights: insightsBlock,
     text: (x) => `<section class="card wide">${x.title ? `<h3>${esc(x.title)}</h3>` : ''}<p class="text">${esc(x.body)}</p></section>` };
   const blocks = spec.blocks.map((b) => render[b.type](b)).join('\n');
   const list = (title, items) => (items?.length ? `<section class="card"><h3>${esc(title)}</h3><ul>${items.map((w) => `<li>${esc(w)}</li>`).join('')}</ul></section>` : '');
   return `<!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(spec.title)}</title><style>${CSS}</style></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(spec.title)}</title><style>${CSS}</style></head>
 <body><div class="viz-root">
-<header><div><h1>${esc(spec.title)}</h1>${spec.subtitle ? `<p>${esc(spec.subtitle)}</p>` : ''}<div class="meta">${esc(per + cmp)}${per ? ' · ' : ''}Tạo lúc ${esc(now)} (giờ VN)</div></div><button class="theme" type="button">Sáng / tối</button></header>
+<header><div><h1>${esc(spec.title)}</h1>${spec.subtitle ? `<p>${esc(spec.subtitle)}</p>` : ''}<div class="meta">${esc(per + cmp)}${per ? ' · ' : ''}Created at ${esc(now)} (Vietnam time)</div></div><button class="theme" type="button">Light / dark</button></header>
 ${kpiTiles(spec.kpis)}
 <main class="grid2">
 ${blocks}
 </main>
-<footer>${list('Giới hạn của số', spec.warnings)}${list('Nguồn', spec.sources)}</footer>
+<footer>${list('Data limitations', spec.warnings)}${list('Sources', spec.sources)}</footer>
 </div><script>${JS}</script></body></html>`;
 }
 
-// Tên file từ tiêu đề: bỏ dấu tiếng Việt, chữ thường, gạch nối
+// Generate the filename from the title by removing Vietnamese diacritics, lowercasing, and using hyphens.
 export const slug = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase()
   .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'dashboard';
 
@@ -378,9 +378,9 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const args = process.argv.slice(2);
   const outIdx = args.indexOf('--out');
   const file = args.find((x, i) => !x.startsWith("--") && (outIdx < 0 || i !== outIdx + 1));
-  if (!file) { console.error('Cách dùng: node dashboard.mjs <spec.json> [--out reports/ten.html]'); process.exit(2); }
+  if (!file) { console.error('Usage: node dashboard.mjs <spec.json> [--out reports/ten.html]'); process.exit(2); }
   let spec;
-  try { spec = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { console.error(`Không đọc được ${file}: ${e.message}`); process.exit(1); }
+  try { spec = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { console.error(`Could not read ${file}: ${e.message}`); process.exit(1); }
   let html;
   try { html = renderDashboard(spec); } catch (e) { console.error(e.message); process.exit(1); }
   const day = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);

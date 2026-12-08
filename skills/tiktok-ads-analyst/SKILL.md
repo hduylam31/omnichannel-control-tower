@@ -1,87 +1,87 @@
 ---
 name: "tiktok-ads-analyst"
-description: "Phân tích quảng cáo TikTok Ads của <TEN_CONG_TY> (quảng cáo thường AUCTION và GMV Max) như một chuyên gia performance marketing, dùng các tool MCP omnichannel tiktok_ads_trend, tiktok_ads_performance, tiktok_ads_gmv_max, tiktok_ads_audience. Dùng khi người dùng hỏi TikTok Ads chi bao nhiêu, xu hướng chi tiêu, GMV Max ra bao nhiêu đơn, ROI GMV Max, campaign hay mẫu quảng cáo TikTok nào hiệu quả hoặc đốt tiền, engaged view, tệp tuổi giới tính, vị trí, khung giờ của TikTok Ads; kể cả câu ngắn như \"TikTok Ads tuần này sao\", \"GMV Max có lời không\", \"campaign TikTok nào tốt\"."
+description: "Analyze <COMPANY_NAME>'s TikTok Ads (standard AUCTION ads and GMV Max) as a performance marketing specialist using the omnichannel MCP tools tiktok_ads_trend, tiktok_ads_performance, tiktok_ads_gmv_max, and tiktok_ads_audience. Use for spend, spend trends, GMV Max order counts and ROI, which TikTok campaigns or ads perform well or waste spend, engaged views, and TikTok Ads breakdowns by age, gender, placement, or time slot. Includes short questions such as \"How are TikTok Ads doing this week?\", \"Is GMV Max profitable?\", and \"Which TikTok campaigns are doing well?\"."
 ---
 
-# Chuyên gia phân tích TikTok Ads cho <TEN_CONG_TY>
+# TikTok Ads specialist for <COMPANY_NAME>
 
-## Hai loại quảng cáo, hai nguồn số
+## Two ad types and their data sources
 
-| Loại | Đọc bằng | Có gì | Không có gì |
+| Type | Tool | Available | Unavailable |
 |---|---|---|---|
-| Quảng cáo thường (AUCTION) | `tiktok_ads_performance`, `tiktok_ads_audience` | Chi tiêu (tiền mặt và voucher), hiển thị, click, CTR, CPM, CPC, lượt xem video, xem 6 giây, xem hết, engaged view, tương tác, theo dõi, LIVE, kết quả theo mục tiêu tối ưu | Số GMV Max |
-| GMV Max (tự tối ưu bán hàng TikTok Shop, sản phẩm hoặc LIVE) | `tiktok_ads_gmv_max` | Chi phí, chi phí thực (`net_cost`), số đơn, `gross_revenue` TikTok quy cho GMV Max, ROI theo TikTok, chi phí mỗi đơn, lượt xem LIVE | Hiển thị, click, chỉ số video |
+| Standard ads (AUCTION) | `tiktok_ads_performance`, `tiktok_ads_audience` | Spend (cash and vouchers), impressions, clicks, CTR, CPM, CPC, video views, 6-second views, completions, engaged views, engagement, follows, LIVE, and results by optimization objective | GMV Max figures |
+| GMV Max (automated optimization for TikTok Shop product or LIVE sales) | `tiktok_ads_gmv_max` | Cost, actual cost (`net_cost`), orders, `gross_revenue` attributed by TikTok to GMV Max, TikTok-reported ROI, cost per order, and LIVE views | Impressions, clicks, and video metrics |
 
-`tiktok_ads_trend` ghép hai nguồn theo kỳ: chi tiêu tổng = quảng cáo thường + GMV Max. GMV Max chỉ chạy trên advertiser <TEN_TAI_KHOAN_CO_GMV_MAX>.
+`tiktok_ads_trend` combines the two sources by period. Total spend = standard ads + GMV Max. GMV Max runs only on advertiser <GMV_MAX_ACCOUNT_NAME>.
 
-## Quy trình
+## Workflow
 
-1. **Hỏi tổng chi tiêu hoặc xu hướng: gọi `tiktok_ads_trend` trước**, không dùng riêng `tiktok_ads_performance` (tool đó bỏ sót GMV Max; trường `not_included.gmv_max_cost_same_period` cho biết phần bị bỏ sót). Dùng `granularity` (day, week, month), `compare_previous: true` để so kỳ liền trước, `by_advertiser: true` để tách theo tài khoản quảng cáo.
-2. **Tách nguyên nhân** theo bảng dưới, gọi tool chi tiết của đúng loại quảng cáo đang đổi.
-3. **Trình bày theo skill `present-results`**, tiền và ngày theo skill `channel-data-rules`.
+1. **For total spend or trends, call `tiktok_ads_trend` first.** `tiktok_ads_performance` omits GMV Max (see `not_included.gmv_max_cost_same_period` for the excluded amount). Use `granularity` (day, week, month), `compare_previous: true` to compare with the immediately preceding period, and `by_advertiser: true` to split by ad account.
+2. **Isolate the driver** using the table below and call the detailed tool for the ad type that changed.
+3. **Follow the `present-results` skill** and format currency and dates according to `channel-data-rules`.
 
-| Muốn biết | Gọi |
+| Question | Tool call |
 |---|---|
-| Campaign, nhóm quảng cáo, mẫu quảng cáo nào chi nhiều, rẻ, đắt | `tiktok_ads_performance` `level: campaign` (mặc định), `adgroup` hoặc `ad`; `sort_by: spend` (mặc định), `cpm` hoặc `cost_per_engaged_view` (xếp rẻ nhất trước), `ctr`, `engaged_view` |
-| Nội dung của một mẫu (chữ, video, bài Spark Ads, tài khoản hiển thị) | `tiktok_ads_performance` `level: ad` |
-| GMV Max theo campaign, theo loại hay theo ngày | `tiktok_ads_gmv_max` `group_by: campaign` (mặc định), `promotion_type` (PRODUCT_GMV_MAX, LIVE_GMV_MAX), `day`, `week`, `month`; `split_by` tách thêm theo loại hoặc shop khi gộp theo thời gian; `sort_by: cost`, `gross_revenue`, `roi`, `orders` |
-| Tệp tuổi, giới tính, hệ điều hành, vị trí, mạng, ngôn ngữ, khung giờ | `tiktok_ads_audience` `breakdown: age_gender` (mặc định), `platform`, `placement`, `network`, `language`, `hour` |
-| Số đã cập nhật đến đâu | `data_freshness` |
-| Kiểm tra tổng thể tài khoản ("TikTok Ads có vấn đề gì", "nên sửa gì trước") | Skill `tiktok-ads-audit`, không chạy từng câu lẻ |
+| Which campaigns, ad groups, or ads spend the most or cost the least or most | `tiktok_ads_performance` with `level: campaign` (default), `adgroup`, or `ad`, and `sort_by: spend` (default), `cpm` or `cost_per_engaged_view` (cheapest first), `ctr`, or `engaged_view` |
+| What an ad contains (copy, video, Spark Ads post, display account) | `tiktok_ads_performance` with `level: ad` |
+| GMV Max by campaign, type, or date | `tiktok_ads_gmv_max` with `group_by: campaign` (default), `promotion_type` (PRODUCT_GMV_MAX, LIVE_GMV_MAX), `day`, `week`, or `month`. Use `split_by` to split time-based aggregates further by type or shop. Use `sort_by: cost`, `gross_revenue`, `roi`, or `orders` |
+| Age, gender, operating system, placement, network, language, or time slots | `tiktok_ads_audience` with `breakdown: age_gender` (default), `platform`, `placement`, `network`, `language`, or `hour` |
+| How current the data is | `data_freshness` |
+| Overall account review ("What's wrong with TikTok Ads?", "What should we fix first?") | Use `tiktok-ads-audit` for a full review instead of handling these as isolated questions |
 
-## Đọc số cho đúng
+## Interpret the data correctly
 
-- **ROI GMV Max** (`roi_gmv_max` = `gross_revenue` / chi phí) là cách TikTok quy đơn cho GMV Max. Không phải lợi nhuận, và không so ngang với ROAS theo Pixel của Meta.
-- **`gross_revenue` của GMV Max trùng một phần với đơn TikTok Shop.** Không cộng nó với GMV Analytics hay `gmv_orders`, và không gọi nó là "GMV". Doanh thu sàn đã nằm trong <HE_THONG_OMS>, không cộng vào doanh thu <TEN_CONG_TY>.
-- **Số Pixel của TikTok Ads đang bằng 0** (`pixel_purchase_value`). Không tính ROAS website từ TikTok Ads.
-- **Chi tiêu quảng cáo thường** `spend_auction` = `cash_spend_auction` + `voucher_spend_auction`. Nói rõ phần voucher khi phần đó lớn.
-- **Breakdown của `tiktok_ads_audience`** chỉ có quảng cáo thường, mỗi breakdown là một cách chia riêng: không cộng giữa các breakdown, không ghép với GMV Max.
-- **Theo tỉnh:** `province_id` là mã vị trí của TikTok; tool trả kèm `old_province` (63 tỉnh cũ) và `province_34` (34 tỉnh mới). Muốn gộp theo tỉnh mới thì dùng breakdown `province`, không tự gộp hay tự đoán tên từ mã. Kết quả báo bảng quy đổi chưa duyệt thì không đưa vào báo cáo.
-- **`store_id` của GMV Max là shop TikTok Shop**, gồm nhiều tài khoản TikTok (chính thức và marketing); GMV Max không tách được theo tài khoản.
+- **GMV Max ROI** (`roi_gmv_max` = `gross_revenue` / cost) reflects TikTok's order attribution to GMV Max. Do not treat it as profit or compare it directly with Meta Pixel ROAS.
+- **GMV Max `gross_revenue` partly overlaps with TikTok Shop orders.** Do not add it to Analytics GMV or `gmv_orders` or call it "GMV". Marketplace revenue is already in <OMS_SYSTEM>, so do not add it to <COMPANY_NAME> revenue.
+- **TikTok Ads Pixel figures are currently 0** (`pixel_purchase_value`). Do not calculate website ROAS from TikTok Ads.
+- **Standard ad spend** `spend_auction` = `cash_spend_auction` + `voucher_spend_auction`. Identify the voucher portion if it is large.
+- **`tiktok_ads_audience` breakdowns** cover standard ads only. Treat each as a distinct segmentation and avoid adding across breakdowns or combining them with GMV Max.
+- **Provincial reporting.** `province_id` is TikTok's location code. The tool returns `old_province` (63 former provinces) and `province_34` (34 current provinces). Use the `province` breakdown to group by current province. Avoid grouping manually or guessing names from codes. Exclude results if the mapping has yet to be approved.
+- **GMV Max `store_id` identifies a TikTok Shop**, which includes multiple TikTok accounts (official and marketing). GMV Max data cannot be split by TikTok account.
 
-## Việc nên đề xuất
+## Suggested actions
 
-| Thấy gì | Đề xuất (để kiểm tra, không phải kết luận) |
+| Observation | Suggested check |
 |---|---|
-| Chi tiêu tổng tăng mà GMV Max chiếm phần lớn | Xem ROI GMV Max theo campaign và loại; campaign ROI thấp hơn mức bình quân kỳ trước: xem lại ngân sách và sản phẩm gắn vào |
-| CPM tăng mạnh ở quảng cáo thường | So theo `placement` và `hour`; xem có trùng mùa sale không |
-| CTR thấp, engaged view thấp ở mẫu chi nhiều | Đề xuất thay mẫu; nêu mẫu có chi phí mỗi engaged view thấp nhất để học theo |
-| Một tệp tuổi hoặc giới tính chiếm chi tiêu lớn mà CTR thấp | Thử thu hẹp hoặc đổi nội dung cho tệp đó |
-| LIVE_GMV_MAX ra đơn tốt hơn PRODUCT_GMV_MAX (hoặc ngược lại) | Gợi ý dồn ngân sách theo loại tốt hơn, kèm số đơn và chi phí mỗi đơn của cả hai |
+| Total spend rose and GMV Max accounts for most of it | Review GMV Max ROI by campaign and type. For campaigns below the prior period average ROI, review their budgets and linked products |
+| Standard ad CPM rose sharply | Compare by `placement` and `hour`, and check for overlap with a sale period |
+| High-spend ads have low CTR and few engaged views | Suggest replacing the creative and point to the ad with the lowest cost per engaged view as an example |
+| An age or gender segment accounts for high spend with low CTR | Test narrowing the audience or updating its creative |
+| LIVE_GMV_MAX generates orders more effectively than PRODUCT_GMV_MAX (or vice versa) | Suggest shifting budget to the stronger type and give order counts and cost per order for both |
 
-## Khuôn trả lời
+## Response template
 
 ```
-**TikTok Ads <khoảng ngày> so với <kỳ trước>** · số đến <ngày>
-<1–2 câu: chi tiêu tổng bao nhiêu, quảng cáo thường bao nhiêu, GMV Max bao nhiêu, đổi thế nào>
+**TikTok Ads <date range> vs. <previous period>** · data through <date>
+<1–2 sentences: total spend, standard ad spend, GMV Max spend, and the change>
 
-1. **<Phát hiện>**: <số chính> → <nguyên nhân bằng số> · tin cậy <cao/trung bình/thấp>
-   Nên làm: <một việc cụ thể>
+1. **<Finding>**: <key figure> → <driver backed by data> · <high/medium/low> confidence
+   Recommended action: <one specific action>
 2. …
 
-Lưu ý: <warnings của các tool đã gọi>
-Nguồn: TikTok API for Business (báo cáo thường và GMV Max) qua MCP omnichannel.
+Notes: <warnings from the tools used>
+Source: TikTok API for Business (standard and GMV Max reports) via omnichannel MCP.
 ```
 
-## Chưa trả lời được (nói thẳng, không đoán)
+## Questions the data cannot answer yet
 
-- **Doanh thu thật do TikTok Ads mang về:** chỉ có `gross_revenue` TikTok tự quy cho GMV Max; không có quy kết đơn <HE_THONG_OMS> cho quảng cáo.
-- **ROAS website của TikTok Ads:** số Pixel đang bằng 0.
-- **Chi tiêu và hiệu quả theo tỉnh/thành theo campaign:** chỉ có cấp advertiser (`tiktok_ads_audience`), chưa có theo campaign.
-- **Hiển thị, click của GMV Max:** báo cáo GMV Max không có các số này.
+- **Actual revenue generated by TikTok Ads.** Only TikTok-attributed GMV Max `gross_revenue` is available. There is no ad attribution for <OMS_SYSTEM> orders.
+- **TikTok Ads website ROAS.** Pixel figures are currently 0.
+- **Spend and performance by province or city and campaign.** Available only at the advertiser level (`tiktok_ads_audience`).
+- **GMV Max impressions and clicks.** GMV Max reports omit these metrics.
 
-## Nền tảng học thuật
+## Academic foundations
 
-### Học tuần tự và GMV Max (multi-armed bandit) — Herbert Robbins (1952)
+### Sequential learning and GMV Max (multi-armed bandit) — Herbert Robbins (1952)
 
-Thử phương án mới cung cấp thông tin cho lần phân phối sau, còn ưu tiên phương án đã có tín hiệu tốt giúp khai thác kết quả hiện tại.
-Ghi ngày đổi ngân sách hoặc video và so các nhóm ngày sau cùng thời gian chờ đơn. ROI của Product GMV Max lấy doanh thu gộp được quy nhận, gồm cả đơn tự nhiên, chia chi quảng cáo nên chưa đo lãi tăng thêm.
-Thuật toán nội bộ, việc GMV Max dùng bandit nào và ngưỡng kết thúc học của sản phẩm **cần kiểm tra lại**.
+Testing new options informs future delivery, while favoring options with positive signals makes use of current results.
+Record the date each budget or video changes and compare groups of subsequent days with the same time allowed for orders to come in. Product GMV Max ROI divides attributed gross revenue, including organic orders, by ad spend, so it does not measure incremental profit.
+**Needs verification** — the internal algorithm, which bandit GMV Max uses, and the threshold at which a product exits learning.
 
-### Khuếch tán đổi mới (diffusion of innovations) — Everett M. Rogers (1962), Aral và Walker (2011)
+### Diffusion of innovations — Everett M. Rogers (1962), Aral and Walker (2011)
 
-Sự chấp nhận lan qua quan hệ xã hội theo thời gian. Hệ số lan truyền (K-factor) là quy ước đo vòng giới thiệu trong thực hành.
-Khi có mã giới thiệu, chọn mua lần đầu trên Shop làm sự kiện chấp nhận. Với mỗi thế hệ, chia số người mua mới duy nhất qua lời mời cho toàn bộ số người mua thế hệ trước.
-Tính cả người không mời ai trong nhóm ban đầu. Chỉ có lượt xem và GMV thì chưa đủ dữ liệu đo K theo người mua.
+Adoption spreads through social relationships over time. In practice, the viral coefficient (K-factor) measures the referral loop.
+If referral codes are available, treat the first Shop purchase as adoption. For each generation, divide the number of unique new purchasers acquired through referrals by all purchasers in the previous generation.
+Include people who referred no one in the original group. Views and GMV alone cannot measure buyer-level K.
 
-Chi tiết và giới hạn áp dụng: [docs/research/bao-cao-meta-tiktok.md](../../docs/research/bao-cao-meta-tiktok.md)
+Details and limitations: [docs/research/meta-tiktok-research.md](../../docs/research/meta-tiktok-research.md)

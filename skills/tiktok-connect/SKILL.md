@@ -1,40 +1,40 @@
 ---
 name: "tiktok-connect"
-description: "Hướng dẫn người dùng tự kết nối tài khoản TikTok của mình với Claude: TikTok for Business (quảng cáo TikTok Ads của tài khoản họ quản lý) và TikTok tài khoản doanh nghiệp, organic (follower, video, lượt xem, bình luận của kênh họ giữ, server tiktok-organic-social trong plugin). Dùng khi người dùng muốn kết nối, đăng nhập, uỷ quyền TikTok, hỏi số liệu kênh TikTok của họ theo thời gian thực (follower hiện tại, bình luận video, khán giả) mà tool chưa có, hoặc khi gọi tool TikTok báo cần xác thực; kể cả câu ngắn như \"kết nối TikTok\", \"connect TikTok\", \"sao không lấy được bình luận TikTok\"."
+description: "Guide users through connecting their own TikTok accounts to Claude. TikTok for Business gives access to TikTok Ads accounts they manage. The plugin's tiktok-organic-social server gives access to a TikTok business account's organic followers, videos, views, and comments. Use when users want to connect, sign in to, or authorize TikTok, ask for real-time channel data (current followers, video comments, or audience) that the tools cannot access yet, or receive an authentication requirement from a TikTok tool. This includes short requests such as \"connect my TikTok\", \"connect TikTok\", or \"why can't you get TikTok comments?\"."
 ---
 
-# Kết nối TikTok của chính người dùng
+# Connect the user's own TikTok account
 
-Plugin không tự đăng nhập thay người dùng. Mỗi người tự kết nối bằng tài khoản TikTok của họ; Claude chỉ thấy dữ liệu mà tài khoản đó được quyền xem.
+Each user must sign in and connect their own TikTok account. Claude can see only the data that account is authorized to view.
 
-## Có hai loại kết nối
+## Two connection types
 
-| Kết nối | Lấy được gì | Ai nên kết nối |
+| Connection | Available data | Who should connect |
 |---|---|---|
-| **TikTok for Business** (connector có sẵn trong danh mục của Claude) | Quảng cáo TikTok Ads: tài khoản quảng cáo, campaign, nhóm quảng cáo, báo cáo hiệu quả, tệp khán giả, pixel, catalog | Người chạy quảng cáo TikTok |
-| **tiktok-organic-social** (khai sẵn trong plugin này) | Kênh TikTok doanh nghiệp: follower, video, lượt xem, like, bình luận, khán giả của kênh đã uỷ quyền | Người giữ đăng nhập kênh TikTok (<TEN_KENH_TIKTOK>) |
+| **TikTok for Business** (available in Claude's connector directory) | TikTok Ads data: ad accounts, campaigns, ad groups, performance reports, audiences, pixels, and catalogs | Anyone running TikTok ads |
+| **tiktok-organic-social** (preconfigured in this plugin) | TikTok business channel data: followers, videos, views, likes, comments, and audience for the authorized channel | The person who holds the TikTok channel login (<TIKTOK_CHANNEL_NAME>) |
 
-Số liệu TikTok Shop (đơn, GMV, video và LIVE ra đơn) và Tiktoday cần backend MCP tương thích. Xem README để cấu hình server `omnichannel`.
+TikTok Shop data (orders, GMV, and videos and LIVE sessions that generate orders) and Tiktoday require a compatible MCP backend. See the README to configure the `omnichannel` server.
 
-## Khi người dùng muốn kết nối
+## When the user wants to connect
 
-Hướng dẫn đúng các bước dưới, theo nơi họ đang dùng:
+Provide the steps for the environment they are using.
 
-**Claude trên web hoặc ứng dụng Claude (tab Chat)**
-1. Bấm biểu tượng người dùng → **Settings** (Cài đặt) → **Connectors**.
-2. TikTok for Business: bấm **Browse connectors**, tìm "TikTok for Business", bấm **Connect**, đăng nhập TikTok for Business và chọn tài khoản quảng cáo cho phép.
-3. Kênh TikTok organic: trong danh sách connector, tìm **tiktok-organic-social** (đi kèm plugin Omnichannel Control Tower), bấm **Connect**, đăng nhập đúng tài khoản TikTok của kênh và bấm cho phép.
-4. Quay lại cuộc trò chuyện, bật connector vừa kết nối ở nút **+** → **Connectors** nếu đang tắt, rồi hỏi lại.
+**Claude on the web or in the Claude app (Chat tab)**
+1. Click the user icon → **Settings** → **Connectors**.
+2. For TikTok for Business, click **Browse connectors**, find "TikTok for Business", click **Connect**, sign in to TikTok for Business, and select the ad accounts to authorize.
+3. For an organic TikTok channel, find **tiktok-organic-social** (included with the Omnichannel Control Tower plugin) in the connector list, click **Connect**, sign in to the TikTok account for that channel, and grant access.
+4. Return to the conversation. If the connector is off, enable it under **+** → **Connectors**, then ask again.
 
-**Claude Code**: gõ `/mcp`, chọn server, chọn Authenticate.
+**Claude Code**. Enter `/mcp`, select the server, and choose Authenticate.
 
-Nhắc người dùng:
-- Kết nối bằng tài khoản của chính họ; không xin, không nhận mật khẩu hay mã xác thực trong khung chat.
-- Mỗi kênh TikTok organic phải được chủ kênh (người giữ đăng nhập) uỷ quyền một lần; thu hồi được bất cứ lúc nào bằng **Disconnect** ở trang connector.
-- Kết nối xong mà không thấy tool TikTok: tải lại trang, bắt đầu cuộc trò chuyện mới.
+Remind users:
+- Connect with their own account. Never ask for or accept passwords or authentication codes in chat.
+- Each organic TikTok channel requires one-time authorization by its owner (the person who holds the login). They can revoke access at any time using **Disconnect** on the connector page.
+- If TikTok tools do not appear after connecting, reload the page and start a new conversation.
 
-## Khi trả lời bằng số từ các kết nối này
-- Ghi rõ nguồn: TikTok for Business (quảng cáo), TikTok organic (kênh), TikTok Shop (backend MCP), hay Tiktoday.
-- Follower, lượt xem từ TikTok organic là số chính xác của TikTok; số Tiktoday là số làm tròn hoặc ước tính. Khi hai nguồn khác nhau, tin TikTok organic.
-- Bình luận có tên người dùng TikTok: chỉ tóm tắt nội dung và chủ đề, không liệt kê tên hay đường dẫn người bình luận trừ khi người dùng là chủ kênh và tự yêu cầu.
-- Không tạo, sửa, tắt quảng cáo hay đổi ngân sách qua TikTok for Business khi người dùng chưa nói rõ và xác nhận từng thao tác.
+## When answering with data from these connections
+- Identify the source: TikTok for Business (ads), TikTok organic (channel), TikTok Shop (MCP backend), or Tiktoday.
+- Followers and views from TikTok organic are exact TikTok figures. Tiktoday figures are rounded or estimated. Use TikTok organic when they differ.
+- For comments that include TikTok usernames, summarize content and themes only. List commenter names or links only if the user owns the channel and explicitly asks.
+- Create, edit, or pause ads or change budgets through TikTok for Business only when the user explicitly requests and confirms each action.

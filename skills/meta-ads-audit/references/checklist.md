@@ -1,81 +1,81 @@
-# Danh sách mục kiểm tra tài khoản Meta của <TEN_CONG_TY>
+# <COMPANY_NAME> Meta account audit checklist
 
-Mức nghiêm trọng và trọng số: nghiêm trọng 5, cao 3, trung bình 1, tham khảo 0.
+Severity and weights: critical 5, high 3, medium 1, informational 0.
 
-Ngưỡng ghi "tạm" chỉ để bắt đầu, chưa được Marketing chốt. Người dùng đưa ngưỡng khác thì dùng ngưỡng của người dùng và ghi rõ.
+Thresholds marked "provisional" are starting points and have yet to be finalized by Marketing. If the user supplies a different threshold, use it and state it explicitly.
 
-Trạng thái tài khoản, lý do mẫu bị từ chối, giai đoạn học và tệp đối tượng lấy từ ảnh chụp tài khoản mà backend MCP chụp mỗi giờ: `meta_account_health`, `meta_ad_policy_issues`, `meta_learning_status`, `meta_audience_inventory`. Ảnh chụp chưa có lượt hôm nay thì ghi giờ chụp kèm kết luận.
+Account status, ad rejection reasons, learning phase, and audiences come from the MCP backend's hourly account snapshots: `meta_account_health`, `meta_ad_policy_issues`, `meta_learning_status`, `meta_audience_inventory`. If there is no snapshot from today, include the snapshot time with the conclusion.
 
-## 1. Đo lường
+## 1. Measurement
 
-Nhóm này đứng đầu: số đo sai thì kết luận ở các nhóm sau cũng sai.
+Check this category first. Measurement errors invalidate conclusions in later categories.
 
-| Mã | Mục | Mức | Kiểm bằng | Không đạt khi |
+| ID | Check | Severity | Evidence | Fails when |
 |---|---|---|---|---|
-| DL01 | Dữ liệu đủ mới | Nghiêm trọng | `data_freshness` | Bảng Meta dừng trước hôm qua quá 1 ngày, hoặc job Meta đang `skipped` hay `error` |
-| DL02 | Nhóm bán online đo được đơn | Nghiêm trọng | `meta_measurement_check` level `account` | Tài khoản <NHOM_ONLINE> có cờ `not_measurable_by_pixel`, hoặc chi từ 5.000.000 VNĐ mà không có lượt mua website hay trên Meta |
-| DL03 | Pixel ghi AddToCart và InitiateCheckout | Cao | `meta_funnel` (`event_coverage`, cờ `add_to_cart_not_tracked`) | Tool báo thiếu sự kiện. Đây là tình trạng hiện tại của <TEN_CONG_TY> |
-| DL04 | Mục tiêu tối ưu khớp mục đích | Cao | `meta_measurement_check` level `campaign` (cờ `non_sales_optimization_goal`) | Campaign <NHOM_ONLINE> mang cờ này: đang tối ưu cho tương tác hay hiển thị mà được chấm bằng lượt mua |
-| DL05 | Tỉ trọng quy kết theo lượt xem ở nhóm bán online | Cao | `meta_measurement_check` (`view_attribution_spend_share_pct`) | Từ 50% chi tiêu <NHOM_ONLINE> dùng cửa sổ có tính lượt xem (tạm). Nhóm brand và cửa hàng: không áp dụng |
-| DL06 | Lượt mua nhiều hơn click link | Trung bình | `meta_measurement_check` (cờ `purchases_gt_link_clicks`) | Cờ xuất hiện ở tài khoản hay campaign bán online |
-| DL07 | Múi giờ tài khoản | Trung bình | `meta_measurement_check` (cờ `account_timezone_not_vn`) | Tài khoản khác giờ VN mà đang được cộng theo ngày với tài khoản khác |
-| DL08 | CAPI, chất lượng khớp sự kiện (EMQ), khử trùng Pixel và CAPI, xác minh tên miền | Nghiêm trọng | Chưa có: backend MCP chưa đọc Events Manager | Luôn **chưa kiểm được** cho tới khi có dữ liệu |
+| DL01 | Data is current | Critical | `data_freshness` | Meta tables end more than 1 day before yesterday, or the Meta job is `skipped` or `error` |
+| DL02 | Online sales orders are measurable | Critical | `meta_measurement_check` at level `account` | A <ONLINE_GROUP> account has the `not_measurable_by_pixel` flag, or spends at least 5.000.000 VND without a website or on-Meta purchase |
+| DL03 | Pixel records AddToCart and InitiateCheckout | High | `meta_funnel` (`event_coverage`, flag `add_to_cart_not_tracked`) | The tool reports missing events. This is <COMPANY_NAME>'s current situation |
+| DL04 | Optimization objective matches the goal | High | `meta_measurement_check` at level `campaign` (flag `non_sales_optimization_goal`) | A <ONLINE_GROUP> campaign has this flag: it optimizes for engagement or impressions and is evaluated on purchases |
+| DL05 | View-through attribution share for online sales | High | `meta_measurement_check` (`view_attribution_spend_share_pct`) | At least 50% of <ONLINE_GROUP> spend uses a window that includes views (provisional). Not applicable to brand or store groups |
+| DL06 | More purchases than link clicks | Medium | `meta_measurement_check` (flag `purchases_gt_link_clicks`) | An online sales account or campaign has the flag |
+| DL07 | Account time zone | Medium | `meta_measurement_check` (flag `account_timezone_not_vn`) | An account outside Vietnam time is aggregated by day with another account |
+| DL08 | CAPI, event match quality (EMQ), Pixel/CAPI deduplication, and domain verification | Critical | Unavailable. The MCP backend does not read Events Manager | Always **unable to verify** until data is available |
 
-## 2. Nội dung quảng cáo
+## 2. Ad creative
 
-Chỉ xét các mẫu chiếm khoảng 80% chi tiêu trong phạm vi kiểm.
+Review only creatives that account for about 80% of spend in scope.
 
-| Mã | Mục | Mức | Kiểm bằng | Không đạt khi |
+| ID | Check | Severity | Evidence | Fails when |
 |---|---|---|---|---|
-| ND01 | Đa dạng định dạng | Cao | `meta_ad_creatives` (`object_type`, `video_id`, `image_hash`) theo các mẫu của từng nhóm quảng cáo | Nhóm quảng cáo chi từ 10% chi tiêu tài khoản chỉ có một định dạng (chỉ ảnh hoặc chỉ video) (tạm). Xác định định dạng bằng `video_id` (có là video) và `image_hash` (có là ảnh); `object_type` `SHARE`, `STATUS` chỉ là bài viết, không tự cho biết định dạng. Mẫu `PRIVACY_CHECK_FAIL` không đọc được nội dung: bỏ khỏi phép đếm |
-| ND02 | Đủ số mẫu trong nhóm | Trung bình | `meta_ads_performance` level `ad`, đếm mẫu có chi tiêu theo `adset_id` | Nhóm bán hàng chi nhiều chỉ có 1 mẫu chạy: không có phương án thay khi mẫu mệt (tạm) |
-| ND03 | Mệt mỏi nội dung | Cao | `meta_trend` theo campaign, `granularity: "day"`; cấp mẫu dùng `meta_table_query` bảng `meta_ads_ad_daily`, gộp theo `date` và `ad_id` | Tần suất trung bình ngày tăng trong khi CTR link giảm liên tục từ 7 ngày trở lên. Xét theo chuỗi thời gian, không theo tuổi mẫu |
-| ND04 | Xếp hạng chất lượng | Cao | `meta_ads_performance` level `ad` (`quality_ranking`, `engagement_rate_ranking`, `conversion_rate_ranking`) | Mẫu chi nhiều có một xếp hạng bắt đầu bằng `BELOW_AVERAGE` (`_35` là nhóm 35% thấp nhất, `_20`, `_10` còn thấp hơn). Giá trị `UNKNOWN` (mẫu chưa đủ 500 lượt hiển thị) thì không áp dụng. Không đủ mẫu có xếp hạng thì ghi chưa kiểm được |
-| ND05 | Giữ chân 3 giây đầu (hook rate) | Trung bình | `meta_video_performance` level `ad`, `sort_by: "hook_rate"` | Mẫu video chi nhiều có `hook_rate_pct` nằm trong nhóm 25% thấp nhất của chính tài khoản. So trong tài khoản, không dùng ngưỡng tuyệt đối |
-| ND06 | Xem hết video ở nhóm brand | Trung bình | `meta_video_performance` (`thruplay_rate_pct`, `completion_rate_pct`, `cost_per_thruplay`) | Campaign brand có chi phí mỗi ThruPlay cao gấp đôi trung vị của các campaign brand khác (tạm) |
-| ND07 | Phương án kém trong mẫu nhiều phương án | Trung bình | `meta_asset_performance` theo `ad_ids` | Một phương án (chữ, tiêu đề, ảnh, video) nhận từ 30% chi tiêu của mẫu mà CTR link thấp hơn một nửa phương án tốt nhất cùng loại (tạm). Không so giữa các loại tài sản |
-| ND08 | Nút kêu gọi khớp đích đến | Trung bình | `meta_ad_creatives` (`call_to_action`, `link_url`) cùng `meta_ad_settings` level `adset` (`destination_type`) | Nhóm có đích đến nhắn tin (`destination_type` bắt đầu bằng `MESSENGER` hoặc `MESSAGING`) mà mẫu dùng nút mua (`SHOP_NOW`, `ORDER_NOW`), hoặc nhóm đích đến website mà mẫu dùng nút `MESSAGE_PAGE`. Mẫu không có nút (`call_to_action` rỗng) hoặc nhóm `ON_POST`, `ON_VIDEO` thì không áp dụng |
-| ND09 | Kích thước theo vị trí (dọc cho Reels và Stories) | Trung bình | Chưa có: backend MCP chưa đọc kích thước ảnh và video | Luôn **chưa kiểm được** |
+| ND01 | Format diversity | High | `meta_ad_creatives` (`object_type`, `video_id`, `image_hash`) for the creatives in each ad set | An ad set accounting for at least 10% of account spend has only one format (image or video) (provisional). Identify video by the presence of `video_id` and images by `image_hash`. `object_type` values `SHARE` and `STATUS` only indicate a post and do not identify format. Exclude `PRIVACY_CHECK_FAIL` creatives because their content is unreadable |
+| ND02 | Enough creatives per ad set | Medium | `meta_ads_performance` at level `ad`. Count creatives with spend by `adset_id` | A high-spend sales ad set has only 1 running creative, leaving no backup for fatigue (provisional) |
+| ND03 | Creative fatigue | High | `meta_trend` by campaign, `granularity: "day"`. For individual creatives, use `meta_table_query` on `meta_ads_ad_daily` grouped by `date` and `ad_id` | Average daily frequency rises while link CTR falls continuously over 7 days or more. Use the time series to assess fatigue independently of creative age |
+| ND04 | Quality rankings | High | `meta_ads_performance` at level `ad` (`quality_ranking`, `engagement_rate_ranking`, `conversion_rate_ranking`) | A high-spend creative has a ranking starting with `BELOW_AVERAGE` (`_35` means bottom 35%, and `_20`, `_10` are lower). `UNKNOWN` (creative under 500 impressions) is not applicable. If too few creatives have rankings, mark unable to verify |
+| ND05 | Retention through the first 3 seconds (hook rate) | Medium | `meta_video_performance` at level `ad`, `sort_by: "hook_rate"` | A high-spend video is in the account's bottom 25% for `hook_rate_pct`. Compare within the account without an absolute threshold |
+| ND06 | Video completion for brand campaigns | Medium | `meta_video_performance` (`thruplay_rate_pct`, `completion_rate_pct`, `cost_per_thruplay`) | A brand campaign's cost per ThruPlay is twice the median of other brand campaigns (provisional) |
+| ND07 | Underperforming variants in multi-variant ads | Medium | `meta_asset_performance` by `ad_ids` | A variant (copy, headline, image, video) accounts for at least 30% of ad spend but has less than half the link CTR of the best variant of the same type (provisional). Keep comparisons within an asset type |
+| ND08 | CTA matches destination | Medium | `meta_ad_creatives` (`call_to_action`, `link_url`) and `meta_ad_settings` at level `adset` (`destination_type`) | An ad set has a messaging destination (`destination_type` starts with `MESSENGER` or `MESSAGING`) and the creative uses a purchase button (`SHOP_NOW`, `ORDER_NOW`), or the destination is a website and the creative uses `MESSAGE_PAGE`. Not applicable to creatives with empty `call_to_action` or `ON_POST`, `ON_VIDEO` ad sets |
+| ND09 | Dimensions by placement (vertical for Reels and Stories) | Medium | Unavailable. The MCP backend does not read image and video dimensions | Always **unable to verify** |
 
-## 3. Cấu trúc
+## 3. Structure
 
-| Mã | Mục | Mức | Kiểm bằng | Không đạt khi |
+| ID | Check | Severity | Evidence | Fails when |
 |---|---|---|---|---|
-| CT01 | Tên campaign theo quy ước | Trung bình | `meta_ads_performance` level `campaign` (`campaign_name`) | Campaign không nhận ra được nhóm (brand, <NHOM_CUA_HANG>, <NHOM_ONLINE>, <NHOM_SAN>, Tuyển Dụng): không chấm đúng mục tiêu được |
-| CT02 | Phân mảnh nhóm quảng cáo | Cao | `meta_ads_performance` level `adset` | Phần lớn chi tiêu bán hàng nằm ở các nhóm có dưới khoảng 50 lượt chuyển đổi mỗi tuần. Đây là số suy ra từ lượt chuyển đổi, chưa phải trạng thái giai đoạn học thật |
-| CT03 | Giai đoạn học | Cao | `meta_learning_status` (`summary.spend_share_pct`, danh sách `status: "FAIL"`) | Từ 20% chi tiêu 7 ngày của nhóm có trạng thái nằm ở nhóm học thất bại (`FAIL`) (tạm). Nhóm tối ưu tin nhắn hoặc tương tác không có trạng thái học: không áp dụng, dùng CT02 làm tín hiệu thay |
-| CT04 | Ngân sách và giá thầu | Trung bình | `meta_ad_settings` level `campaign` và `adset` (`bid_strategy`, `daily_budget`, `lifetime_budget`) | Cùng một campaign vừa đặt ngân sách ở campaign vừa đặt ở nhóm, hoặc giá thầu có mức trần mà không ai ghi lý do. `bid_strategy` rỗng ở campaign nghĩa là đặt ở cấp nhóm. Chỉ ghi để hỏi lại, không tự kết luận là sai |
-| CT05 | Campaign thử nghiệm đọc được | Trung bình | `meta_ads_performance` level `campaign`, lọc tên có "Test" | Campaign "Test N" không có phương án đối chứng cùng thời gian, hoặc chạy chưa đủ 7 ngày mà đã bị tắt (xem mục thử nghiệm trong `channel-analytics`) |
-| CT06 | Trạng thái tài khoản, giới hạn chi tiêu, thanh toán | Nghiêm trọng | `meta_account_health` | Tài khoản có cờ mức nghiêm trọng hoặc cao: chưa thanh toán, đang xét rủi ro, bị vô hiệu hoá mà có chi tiêu trong 30 ngày, đã dùng từ 80% trần chi tiêu, vừa đổi trạng thái. backend MCP không đọc được phương thức thanh toán: ghi rõ khi kết luận |
+| CT01 | Campaign names follow convention | Medium | `meta_ads_performance` at level `campaign` (`campaign_name`) | The campaign group cannot be identified (brand, <STORE_GROUP>, <ONLINE_GROUP>, <MARKETPLACE_GROUP>, <RECRUITMENT_GROUP>), preventing evaluation against the right objective |
+| CT02 | Ad set fragmentation | High | `meta_ads_performance` at level `adset` | Most sales spend goes to ad sets with fewer than about 50 conversions per week. This is inferred from conversion counts and does not establish actual learning status |
+| CT03 | Learning phase | High | `meta_learning_status` (`summary.spend_share_pct`, list where `status: "FAIL"`) | At least 20% of 7-day spend among ad sets with a status is in failed learning (`FAIL`) (provisional). Messaging or engagement ad sets without learning status are not applicable. Use CT02 as a substitute signal |
+| CT04 | Budget and bidding | Medium | `meta_ad_settings` at levels `campaign` and `adset` (`bid_strategy`, `daily_budget`, `lifetime_budget`) | The same campaign has budgets at both campaign and ad set levels, or a bid cap has no documented rationale. Empty `bid_strategy` at campaign level means it is set at ad set level. Record this as a follow-up question without concluding it is wrong |
+| CT05 | Tests are interpretable | Medium | `meta_ads_performance` at level `campaign`, filter names containing "Test" | A "Test N" campaign has no concurrent control or was paused before running for 7 days (see experiments in `channel-analytics`) |
+| CT06 | Account status, spend limit, and payment | Critical | `meta_account_health` | An account has critical or high flags: unpaid, under risk review, disabled with spend in the last 30 days, at least 80% of its spend limit used, or a recent status change. State in the conclusion that the MCP backend cannot read payment methods |
 
-## 4. Tệp đối tượng
+## 4. Audiences
 
-| Mã | Mục | Mức | Kiểm bằng | Không đạt khi |
+| ID | Check | Severity | Evidence | Fails when |
 |---|---|---|---|---|
-| TD01 | Loại trừ khách đã mua ở nhóm tìm khách mới | Cao | `meta_ad_settings` level `adset` (`excluded_custom_audiences`) | Nhóm bán hàng nhắm khách mới mà không loại trừ tệp khách đã mua. Tên tệp không rõ nghĩa thì ghi **chưa kiểm được** |
-| TD02 | Advantage+ audience | Tham khảo | `meta_ad_settings` level `adset` (`advantage_audience`) | Chỉ ghi lại tỉ trọng chi tiêu bật và tắt. Không chấm |
-| TD03 | Tuổi và giới tính đốt tiền | Trung bình | `meta_audience` `breakdown: "age_gender"` | Nhóm tuổi và giới tính chiếm từ 10% chi tiêu mà chi phí mỗi lượt mua cao gấp đôi trung bình tài khoản (tạm). Chỉ xét tài khoản bán online |
-| TD04 | Kích thước và độ chồng tệp | Cao | `meta_audience_inventory` `problem: "too_small"` | Kích thước: tệp quá nhỏ (`too_small`) đang được nhóm có chi tiêu dùng (đối chiếu `meta_ad_settings` level `adset`). Độ chồng: Meta không có API, luôn **chưa kiểm được** |
-| TD05 | Tệp tuỳ chỉnh còn được cập nhật | Trung bình | `meta_audience_inventory` `problem: "error"` và `"expiring"`; `meta_ad_policy_issues` (lý do "Đối tượng tùy chỉnh không dùng được") | Có tệp lỗi khi tạo hoặc điền, hoặc mẫu đang chi tiêu bị báo dùng tệp không dùng được |
+| TD01 | Past purchasers excluded from prospecting | High | `meta_ad_settings` at level `adset` (`excluded_custom_audiences`) | A sales ad set targeting new customers does not exclude past purchasers. If the audience name is ambiguous, mark **unable to verify** |
+| TD02 | Advantage+ audience | Informational | `meta_ad_settings` at level `adset` (`advantage_audience`) | Record spend share with the feature on and off. Omit scoring |
+| TD03 | Wasteful age and gender segments | Medium | `meta_audience` with `breakdown: "age_gender"` | An age and gender group accounts for at least 10% of spend and has twice the account average cost per purchase (provisional). Online sales accounts only |
+| TD04 | Audience size and overlap | High | `meta_audience_inventory` with `problem: "too_small"` | For size, a spending ad set uses a `too_small` audience (cross-check `meta_ad_settings` at level `adset`). For overlap, Meta has no API, so it is always **unable to verify** |
+| TD05 | Custom audiences are still updated | Medium | `meta_audience_inventory` with `problem: "error"` and `"expiring"`, and `meta_ad_policy_issues` (reason "Custom audience unavailable") | An audience fails to create or populate, or a spending creative is flagged for using an unavailable audience |
 
-## 5. Phân phối
+## 5. Delivery
 
-| Mã | Mục | Mức | Kiểm bằng | Không đạt khi |
+| ID | Check | Severity | Evidence | Fails when |
 |---|---|---|---|---|
-| PP01 | Tần suất | Cao | `meta_funnel` (cờ `high_frequency`, `avg_daily_frequency`) | Cờ xuất hiện ở campaign chi nhiều. Nhóm nhắm lại khách cũ được phép cao hơn |
-| PP02 | Tỉ lệ đến trang | Cao | `meta_funnel` (cờ `low_landing_rate`) | Cờ xuất hiện ở campaign đích đến website. Xem level `ad` trước khi kết luận là trang lỗi |
-| PP03 | Messenger ra đơn | Cao | `meta_funnel` `sort_by: "cost_per_conversation"` (`conversation_to_order_pct`) | Campaign Messenger chi nhiều có tỉ lệ hội thoại ra đơn dưới khoảng 2% (tạm, theo `meta-ads-expert`) |
-| PP04 | Vị trí hiển thị | Trung bình | `meta_audience` `breakdown: "placement"`; `meta_ad_settings` level `adset` (`publisher_platforms`) | Vị trí chiếm từ 10% chi tiêu có CTR link thấp hơn một nửa trung bình tài khoản (tạm). `publisher_platforms` rỗng là vị trí tự động |
-| PP05 | Khung giờ và thiết bị | Tham khảo | `meta_audience` `hour`, `device` | Chỉ ghi nhận, không chấm |
+| PP01 | Frequency | High | `meta_funnel` (flag `high_frequency`, `avg_daily_frequency`) | A high-spend campaign has the flag. Higher frequency is allowed for retargeting past customers |
+| PP02 | Landing page arrival rate | High | `meta_funnel` (flag `low_landing_rate`) | A campaign with a website destination has the flag. Check level `ad` before concluding the page is broken |
+| PP03 | Messenger order conversion | High | `meta_funnel` with `sort_by: "cost_per_conversation"` (`conversation_to_order_pct`) | A high-spend Messenger campaign has a conversation-to-order rate below about 2% (provisional, per `meta-ads-expert`) |
+| PP04 | Placement | Medium | `meta_audience` with `breakdown: "placement"` and `meta_ad_settings` at level `adset` (`publisher_platforms`) | A placement accounts for at least 10% of spend and has less than half the account average link CTR (provisional). Empty `publisher_platforms` indicates automatic placement |
+| PP05 | Time slot and device | Informational | `meta_audience` `hour`, `device` | Record without scoring |
 
-## 6. Chính sách
+## 6. Policy
 
-| Mã | Mục | Mức | Kiểm bằng | Không đạt khi |
+| ID | Check | Severity | Evidence | Fails when |
 |---|---|---|---|---|
-| CS01 | Mẫu bị từ chối hoặc có vấn đề | Cao | `meta_ad_policy_issues` `only_spending: true` (lý do trong `summary`) | Có mẫu chi tiêu trong 7 ngày đang ở trạng thái `DISAPPROVED` hoặc `WITH_ISSUES`. Mẫu cũ không còn chi tiêu chỉ ghi số lượng, không chấm |
-| CS02 | Khai báo hạng mục đặc biệt | Cao | `meta_ad_settings` level `campaign` (`special_ad_categories`) | Campaign tuyển dụng không khai hạng mục việc làm (`EMPLOYMENT`) |
+| CS01 | Rejected or problematic creatives | High | `meta_ad_policy_issues` with `only_spending: true` (reasons in `summary`) | A creative with spend in the last 7 days is `DISAPPROVED` or `WITH_ISSUES`. Count old creatives with no current spend without scoring them |
+| CS02 | Special category declaration | High | `meta_ad_settings` at level `campaign` (`special_ad_categories`) | A recruitment campaign omits the employment category (`EMPLOYMENT`) |
 
-## Ghi khi trả lời
+## Reporting notes
 
-- Mỗi mục **không đạt** ghi đối tượng (ID và tên), số, và chi tiêu bị ảnh hưởng trong kỳ.
-- Mỗi mục **chưa kiểm được** ghi nguồn thiếu: Events Manager, độ chồng tệp, kích thước tài sản, hoặc số từ Marketing.
+- For each **failed** check, give the target (ID and name), figures, and affected spend in the period.
+- For each **unable to verify** check, name the missing source: Events Manager, audience overlap, asset dimensions, or Marketing figures.

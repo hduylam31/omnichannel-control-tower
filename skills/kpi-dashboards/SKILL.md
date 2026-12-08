@@ -1,149 +1,149 @@
 ---
 name: "kpi-dashboards"
-description: "Thiết kế dashboard KPI cho dữ liệu kênh bán và quảng cáo <TEN_CONG_TY> (TikTok Shop, Meta Ads, MCP omnichannel): chọn KPI theo cấp lãnh đạo, trưởng nhóm, vận hành; viết đặc tả dashboard; dùng danh mục dashboard chuẩn của <TEN_CONG_TY>; định nghĩa chỉ số thống nhất. Dùng khi người dùng muốn một dashboard hay báo cáo định kỳ mới, hỏi nên theo dõi chỉ số nào, muốn sửa một dashboard khó đọc, hoặc khi hai báo cáo dùng định nghĩa khác nhau."
+description: "Design KPI dashboards for <COMPANY_NAME> sales channel and advertising data (TikTok Shop, Meta Ads, omnichannel MCP). Select KPIs for executives, team leads, and operators, write dashboard specifications, use the standard <COMPANY_NAME> dashboard catalog, and standardize metric definitions. Use when the user wants a new dashboard or recurring report, asks which metrics to track, wants to fix a hard-to-read dashboard, or sees conflicting definitions across reports."
 ---
 
-# Dashboard KPI cho kênh bán <TEN_CONG_TY>
+# KPI dashboards for <COMPANY_NAME> sales channels
 
-Chuyển thể từ hai skill `kpi-dashboard-design` (wshobson/agents, MIT) và `dashboard-specification` (nimrodfisher/data-analytics-skills, MIT), gắn với dữ liệu và tool của <TEN_CONG_TY>.
+Adapted from `kpi-dashboard-design` (wshobson/agents, MIT) and `dashboard-specification` (nimrodfisher/data-analytics-skills, MIT) for <COMPANY_NAME> data and tools.
 
-Định nghĩa từng chỉ số (trường, công thức, tăng là tốt hay xấu, cấp) nằm ở `references/metrics.md`. Đọc file đó trước khi chọn KPI. Cách dựng HTML xem skill `present-results` (script `dashboard.mjs`).
+`references/metrics.md` defines each metric's field, formula, desired direction, and level. Read it before choosing KPIs. See `present-results` for HTML rendering with `dashboard.mjs`.
 
-## 1. Một câu cho mỗi dashboard
+## 1. One sentence per dashboard
 
-Trước khi chọn chỉ số, viết được câu: **"Dashboard này trả lời [câu hỏi] cho [ai] để họ [quyết định gì]."**
-Không viết được thành một câu thì phạm vi đang quá rộng: tách thành nhiều dashboard, không nhồi thêm bộ lọc. Người dùng khác nhau thì cần dashboard khác nhau.
+Before choosing metrics, write this sentence: **"This dashboard answers [question] for [audience] so they can [decision]."**
+If it does not fit into one sentence, the scope is too broad. Split it into multiple dashboards instead of adding filters. Different audiences need different dashboards.
 
-## 2. Ba cấp KPI
+## 2. Three KPI levels
 
-| Cấp | Ai xem | Bao lâu một lần | Câu hỏi | KPI gợi ý (xem `metrics.md`) |
+| Level | Audience | Frequency | Question | Suggested KPIs (see `metrics.md`) |
 |---|---|---|---|---|
-| **Chiến lược** | Lãnh đạo, Senior PM | Tháng, quý | Kênh có đang lớn lên và có lời không? | `gmv_orders`, số đơn, `fee_pct_of_revenue`, chi tiêu Meta, ROAS website và trên Meta (kèm mức tin cậy) |
-| **Chiến thuật** | Trưởng nhóm Marketing, vận hành sàn | Tuần | Nhóm hay campaign nào cần dồn hay cắt tiền? | CPM, CTR link, chi phí mỗi hội thoại, tỉ lệ hội thoại ra đơn, GMV theo nguồn, giá trị trung bình mỗi đơn |
-| **Vận hành** | Người chạy quảng cáo, host LIVE, vận hành shop | Ngày | Hôm nay có gì bất thường, phiên hay sản phẩm nào cần xử lý? | `anomalies` của `meta_trend`, `gmv_per_hour`, tỉ lệ click ra đơn theo sản phẩm, tỉ lệ đến trang |
+| **Strategic** | Executives, Senior PM | Monthly, quarterly | Is the channel growing and profitable? | `gmv_orders`, order count, `fee_pct_of_revenue`, Meta spend, website and on-Meta ROAS (with confidence) |
+| **Tactical** | Marketing team leads, marketplace operations | Weekly | Which teams or campaigns need more or less budget? | CPM, link CTR, cost per conversation, conversation-to-order rate, GMV by source, average order value |
+| **Operational** | Ad buyers, LIVE hosts, shop operators | Daily | What is unusual today, and which session or product needs attention? | `anomalies` from `meta_trend`, `gmv_per_hour`, click-to-order rate by product, landing page arrival rate |
 
-Mỗi dashboard **chỉ một cấp**. Lãnh đạo không cần CTR từng mẫu quảng cáo; người chạy quảng cáo không cần % phí sàn.
+Give each dashboard **one level**. Executives do not need per-ad CTR, and ad buyers do not need marketplace fees as a percentage.
 
-## 3. Chọn KPI
+## 3. Select KPIs
 
-- **4–6 KPI chính** ở đầu trang. Tổng số chỉ số trên một dashboard không quá 10–12.
-- **KPI phải dẫn tới hành động.** Hỏi: "Nếu số này đổi 20% thì ai làm gì?" Không ai làm gì thì đó là chỉ số cho đẹp, bỏ đi. Ví dụ: lượt hiển thị Meta đứng riêng, hay ROAS chung không tách nguồn.
-- **Luôn có bối cảnh:** kỳ trước cùng độ dài (`compare_previous`), xu hướng (`meta_trend`, `channel_overview` theo ngày), mục tiêu (khi Marketing đã chốt; chưa có thì ghi "chưa có mục tiêu").
-- **Cặp chỉ số cân nhau,** để không tối ưu lệch: chi tiêu đi cùng ROAS website; hội thoại rẻ đi cùng tỉ lệ ra đơn; `gmv_orders` đi cùng hoàn tiền và % phí.
-- **Chỉ số đo lường đi trước hiệu quả:** dashboard Meta nào cũng có tỉ trọng nguồn của giá trị mua và mức tin cậy.
+- Put **4–6 primary KPIs** at the top. Keep the total metric count to 10–12 or fewer per dashboard.
+- **Use KPIs that lead to action.** Ask, "If this figure changes by 20%, who does what?" Exclude metrics that prompt no action, such as Meta impressions on their own or overall ROAS without sources.
+- **Always provide context.** Include the previous period of equal length (`compare_previous`), trends (`meta_trend`, `channel_overview` by day), and targets when Marketing has finalized them. Otherwise say "No target yet".
+- **Pair balancing metrics** to prevent one-sided optimization. Pair spend with website ROAS, cheap conversations with order conversion rate, and `gmv_orders` with refunds and fee percentage.
+- **Check measurement before performance.** Include purchase value share by source and confidence on every Meta dashboard.
 
-## 4. Bố cục: chính → xu hướng → chia nhỏ → chi tiết
+## 4. Layout from KPIs to details
 
-1. **KPI** (hàng đầu), kèm % so với kỳ trước và mũi tên. Màu theo `up_is_good` trong `metrics.md`.
-2. **Nhận định**: 3–5 dòng, mỗi dòng có số và mức tin cậy (skill `channel-analytics`, phần tổng hợp nhận định).
-3. **Xu hướng**: biểu đồ đường theo ngày hoặc tuần, mỗi biểu đồ một đơn vị.
-4. **Chia nhỏ**: cột ngang xếp hạng (campaign, sản phẩm, phiên LIVE), cột chồng cơ cấu (nguồn giá trị mua, nguồn GMV).
-5. **Bảng chi tiết**: cho người muốn tra số.
-6. **Giới hạn của số và nguồn.**
+1. **KPIs** in the top row, with arrows and percentage changes versus the previous period. Use colors based on `up_is_good` in `metrics.md`.
+2. **Findings.** 3–5 lines, each with a figure and confidence level (see the synthesis section of `channel-analytics`).
+3. **Trends.** Daily or weekly line charts with one unit per chart.
+4. **Breakdowns.** Horizontal bar rankings for campaigns, products, and LIVE sessions, and stacked bar compositions for purchase value and GMV sources.
+5. **Detail table** for readers looking up figures.
+6. **Data limitations and sources.**
 
-Về màu: skill gốc khuyên "đỏ = xấu, xanh = tốt". Ở <TEN_CONG_TY>, màu trạng thái **luôn đi kèm mũi tên hoặc chữ** (▲ ▼, "Tin cậy thấp"), theo chuẩn `dataviz`. Script `dashboard.mjs` đã làm điều này.
+The original skill recommends "red = bad, green = good". At <COMPANY_NAME>, **always pair status colors with an arrow or text** (▲ ▼, "Low confidence") according to the `dataviz` standard. `dashboard.mjs` already does this.
 
-## 5. Mẫu đặc tả (viết trước khi dựng dashboard mới)
+## 5. Specification template to complete before building a dashboard
 
 ```
-Tên: …
-Một câu: Dashboard này trả lời … cho … để họ …
-Cấp: chiến lược / chiến thuật / vận hành   ·   Tần suất: …   ·   Khoảng ngày mặc định: …
-KPI chính (≤ 6): tên — trường — công thức — tốt khi — mục tiêu (hoặc "chưa có")
-Chỉ số hỗ trợ: …
-Khối: [loại khối dashboard.mjs] — tiêu đề — tool và tham số — đơn vị
-So sánh: kỳ trước cùng độ dài / trung bình 28 ngày / mục tiêu
-Độ mới dữ liệu: bảng nào, thường trễ bao lâu (data_freshness)
-Cảnh báo bắt buộc: …
-Thành công khi: (ví dụ: họp tuần dùng thay file Excel tự làm)
+Name: …
+One sentence: This dashboard answers … for … so they can …
+Level: strategic / tactical / operational   ·   Frequency: …   ·   Default date range: …
+Primary KPIs (≤ 6): name — field — formula — desired direction — target (or "No target yet")
+Supporting metrics: …
+Blocks: [dashboard.mjs block type] — title — tool and parameters — unit
+Comparison: previous period of equal length / 28-day average / target
+Data freshness: which tables, typical lag (data_freshness)
+Required warnings: …
+Success criteria: (e.g. the weekly meeting uses it in place of a manually assembled Excel file)
 ```
 
-Dashboard mới **phải** có đặc tả được người dùng đồng ý trước khi dựng. Dashboard trong danh mục dưới đây thì dùng luôn.
+Get the user's agreement on the specification before building any new dashboard. Use the dashboards below directly.
 
-## 6. Danh mục dashboard chuẩn của <TEN_CONG_TY>
+## 6. Standard <COMPANY_NAME> dashboard catalog
 
-Báo cáo định kỳ dùng đúng công thức này, để các kỳ so được với nhau. Màu đi theo thực thể: cùng một chuỗi giữ cùng vị trí trong `series` ở mọi biểu đồ.
+Follow these recipes for recurring reports so periods remain comparable. Keep colors consistent by entity by giving each series the same position in `series` in every chart.
 
-### 6.1 Lãnh đạo: kênh bán tháng (chiến lược)
-- **Một câu:** Kênh TikTok Shop và quảng cáo Meta tháng này lớn lên và hiệu quả hơn hay kém đi, để lãnh đạo quyết định dồn hay giữ nguồn lực.
-- **Tool:** `channel_overview` (granularity `week`, `compare_previous: true`), `settlement_summary`, `meta_measurement_check` (`compare_previous: true`).
-- **KPI:** `gmv_orders`, số đơn, giá trị trung bình mỗi đơn, % phí sàn, chi tiêu Meta (trung tính), ROAS website và trên Meta.
-- **Khối:** nhận định (≤ 5); `gmv_orders` theo tuần; cơ cấu giá trị mua Meta theo nguồn; bảng tóm tắt theo kênh.
+### 6.1 Executive: monthly sales channels (strategic)
+- **One sentence.** Show whether TikTok Shop and Meta ads grew and became more or less effective this month so executives can decide whether to concentrate or maintain resources.
+- **Tools.** `channel_overview` (granularity `week`, `compare_previous: true`), `settlement_summary`, `meta_measurement_check` (`compare_previous: true`).
+- **KPIs.** `gmv_orders`, order count, average order value, marketplace fee percentage, Meta spend (neutral), website and on-Meta ROAS.
+- **Blocks.** Findings (≤ 5), weekly `gmv_orders`, Meta purchase value composition by source, and summary table by channel.
 
-### 6.2 Meta: đo lường (chiến thuật, chạy đầu tiên mỗi kỳ)
-- **Một câu:** ROAS theo Pixel tin được tới đâu, để Marketing biết con số nào được dùng khi so tài khoản và campaign.
-- **Tool:** `meta_measurement_check` (`compare_previous`), `meta_trend`.
-- **KPI:** chi tiêu, giá trị mua chung, ROAS chung, ROAS website.
-- **Khối:** nhận định; chi tiêu theo ngày; giá trị mua theo nguồn theo ngày; cơ cấu nguồn theo tài khoản; ROAS website theo tài khoản; bảng có mức tin cậy.
+### 6.2 Meta: measurement (tactical, run first each period)
+- **One sentence.** Show how reliable Pixel ROAS is so Marketing knows which figures it can use to compare accounts and campaigns.
+- **Tools.** `meta_measurement_check` (`compare_previous`), `meta_trend`.
+- **KPIs.** Spend, overall purchase value, overall ROAS, website ROAS.
+- **Blocks.** Findings, daily spend, daily purchase value by source, source composition by account, website ROAS by account, and a confidence table.
 
-### 6.3 Meta: hiệu quả tuần (chiến thuật)
-- **Một câu:** Tuần này nhóm, campaign nào hiệu quả hay đốt tiền, để quyết định tắt, giảm, tăng, thay nội dung.
-- **Tool:** `meta_trend`, `meta_ads_performance` (`compare_previous`), `meta_funnel`, `meta_audience`.
-- **KPI:** chi tiêu, CPM, CTR link, chi phí mỗi hội thoại, tỉ lệ hội thoại ra đơn, ROAS website.
-- **Khối:** nhận định và việc cần làm; CPM theo ngày; CTR link theo ngày (biểu đồ riêng); top và đáy campaign theo ROAS website; phễu Messenger theo campaign; tuổi và giới tính.
+### 6.3 Meta: weekly performance (tactical)
+- **One sentence.** Show which groups and campaigns perform well or waste spend this week so the team can decide what to turn off, cut, increase, or refresh.
+- **Tools.** `meta_trend`, `meta_ads_performance` (`compare_previous`), `meta_funnel`, `meta_audience`.
+- **KPIs.** Spend, CPM, link CTR, cost per conversation, conversation-to-order rate, website ROAS.
+- **Blocks.** Findings and actions, daily CPM, daily link CTR (separate chart), best and worst campaigns by website ROAS, Messenger funnel by campaign, age and gender.
 
-### 6.4 TikTok Shop: tổng quan (chiến thuật)
-- **Một câu:** Doanh số TikTok Shop đến từ đâu và đang đi về đâu, để vận hành sàn biết nên đẩy nguồn nào.
-- **Tool:** `tts_insights` (nhận định và biểu đồ chính), `channel_overview` (`compare_previous`, để có `gmv_orders`), `top_products` (bảng chi tiết).
-- **KPI:** `gmv_orders`, `gmv_analytics`, số đơn, giá trị trung bình mỗi đơn, hoàn tiền.
-- **Khối:** nhận định từ `tts_insights` (3–5 phát hiện, xếp theo tác động); tách nguyên nhân thay đổi (`gmv_drivers`); cơ cấu nguồn GMV theo ngày (`source_mix`, nhắc chồng lấn); sản phẩm tăng giảm nhiều nhất (`product_movers`); hai số GMV theo ngày (cùng biểu đồ, ghi rõ tên); sản phẩm nhiều click mà ít đơn.
-- Trường `chart` của mỗi phát hiện dùng được ngay trong mẫu artifact của `present-results`. Với `dashboard.mjs`, đổi `bar_diverging` thành khối `bar`, `stacked_area` thành `stacked_bar` hoặc `line`.
+### 6.4 TikTok Shop: overview (tactical)
+- **One sentence.** Show where TikTok Shop sales come from and how they are trending so marketplace operators can decide which sources to promote.
+- **Tools.** `tts_insights` (main findings and charts), `channel_overview` (`compare_previous`, for `gmv_orders`), `top_products` (detail table).
+- **KPIs.** `gmv_orders`, `gmv_analytics`, order count, average order value, refunds.
+- **Blocks.** `tts_insights` findings (3–5 ranked by impact), drivers of change (`gmv_drivers`), daily GMV by source (`source_mix`, with an overlap warning), products with the largest gains and losses (`product_movers`), both daily GMV measures on one clearly labeled chart, and products with many clicks and few orders.
+- Use each finding's `chart` field directly in the `present-results` artifact template. For `dashboard.mjs`, convert `bar_diverging` to a `bar` block and `stacked_area` to `stacked_bar` or `line`.
 
-### 6.5 TikTok Shop: nội dung (vận hành)
-- **Một câu:** Phiên LIVE, video và creator nào mang về doanh số, để lên lịch LIVE và chọn creator.
-- **Tool:** `content_performance` (`live` và `video`), `affiliate_performance` (`creator`, `content_type`); phát hiện `affiliate_creators` và `content_highlights` của `tts_insights` cho phần nhận định.
-- **KPI:** GMV LIVE, GMV mỗi giờ LIVE, số phiên, GMV video, hoa hồng ước tính.
-- **Khối:** top phiên LIVE theo `gmv_per_hour`; top video; affiliate theo loại nội dung; top creator (tên công khai).
+### 6.5 TikTok Shop: content (operational)
+- **One sentence.** Show which LIVE sessions, videos, and creators drive sales so the team can schedule LIVE sessions and choose creators.
+- **Tools.** `content_performance` (`live` and `video`), `affiliate_performance` (`creator`, `content_type`). Use `affiliate_creators` and `content_highlights` findings from `tts_insights`.
+- **KPIs.** LIVE GMV, LIVE GMV per hour, session count, video GMV, estimated commissions.
+- **Blocks.** Top LIVE sessions by `gmv_per_hour`, top videos, affiliate by content type, and top creators (public names).
 
-### 6.6 TikTok Shop: tài chính (chiến lược)
-- **Một câu:** Sàn thu bao nhiêu phí và còn giữ bao nhiêu tiền, để Tài chính đối soát.
-- **Tool:** `settlement_summary`, `channel_overview`.
-- **KPI:** doanh thu quyết toán, tổng phí, % phí, tiền đang chờ.
-- **Khối:** phí theo loại; `gmv_orders` so với doanh thu quyết toán (giải thích chênh); bảng kỳ quyết toán.
+### 6.6 TikTok Shop: finance (strategic)
+- **One sentence.** Show how much the marketplace charges in fees and how much it still holds so Finance can reconcile payments.
+- **Tools.** `settlement_summary`, `channel_overview`.
+- **KPIs.** Settled revenue, total fees, fee percentage, amount pending.
+- **Blocks.** Fees by type, `gmv_orders` versus settled revenue with an explanation of the gap, and a settlement-period table.
 
-## 7. Quản trị định nghĩa
+## 7. Metric governance
 
-- Một chỉ số chỉ có **một** định nghĩa, nằm trong `references/metrics.md`. Dashboard ghi công thức ở `subtitle` hoặc `note` khi chỉ số dễ hiểu nhầm (ROAS, GMV, tần suất).
-- Hai báo cáo lệch số nhau thì dùng phần đối chiếu chỉ số của skill `channel-analytics`, không tự chọn một số.
-- Đổi định nghĩa thì sửa `metrics.md`, ghi ngày, và nhắc trong dashboard kỳ đầu tiên áp dụng.
-- Không có mục tiêu thì ghi rõ "chưa có mục tiêu", không tự đặt.
+- Give each metric **one** definition in `references/metrics.md`. Show the formula in the dashboard `subtitle` or `note` when it could be misunderstood (ROAS, GMV, frequency).
+- If two reports disagree, follow the metric reconciliation section of `channel-analytics` before choosing a figure.
+- When changing a definition, update `metrics.md`, record the date, and note the change in the first dashboard period that uses it.
+- If no target exists, say "No target yet" and avoid setting one yourself.
 
-## Nền tảng học thuật
+## Academic foundations
 
-### Thị trường hai phía (two-sided markets) — Jean-Charles Rochet & Jean Tirole (2003, 2006)
+### Two-sided markets — Jean-Charles Rochet & Jean Tirole (2003, 2006)
 
-Sàn có thể trợ giá cho một phía để thu hút phía kia, nên GMV tăng vẫn có thể đi cùng tiền shop thực nhận giảm.
-Đặt GMV thực giao cạnh tiền thực nhận theo cùng nhóm đơn đã đối soát. Với Effective Take Rate, ghi rõ tử số gồm phí sàn, thanh toán, dịch vụ, trợ giá shop chịu và Shopee Ads, mẫu số là GMV thực giao.
-Biểu phí, khoản khấu trừ theo loại shop và chu kỳ đối soát **cần kiểm tra lại** trên Shopee Seller Center.
+A marketplace can subsidize one side to attract the other, so GMV can rise while the shop receives less.
+Compare fulfilled GMV with actual payouts for the same group of reconciled orders. For Effective Take Rate, state that the numerator includes marketplace, payment, and service fees, shop-funded subsidies, and Shopee Ads, and that the denominator is fulfilled GMV.
+**Needs verification** — check fee schedules, deductions by shop type, and reconciliation cycles in Shopee Seller Center.
 
-### Phân nhóm khách hàng (recency, frequency, monetary value — RFM) — Arthur M. Hughes (1994), Fader, Hardie & Lee (2005)
+### Customer segmentation (recency, frequency, monetary value — RFM) — Arthur M. Hughes (1994), Fader, Hardie & Lee (2005)
 
-Thời gian từ lần mua cuối, tần suất mua và giá trị giao dịch mô tả các mặt khác nhau của lịch sử mua.
-Trong đặc tả KPI, chốt ngày quan sát, cửa sổ giao dịch và cách loại đơn huỷ/trả. Hiển thị tỷ trọng từng nhóm trên số khách có định danh dùng được.
-Nguồn direct mail trước 1994 và chính sách che định danh hiện hành của Shopee Open Platform **cần kiểm tra lại**.
+Time since last purchase, purchase frequency, and transaction value describe different aspects of purchase history.
+In the KPI specification, define the observation date, transaction window, and how canceled or returned orders are excluded. Show the share of each segment among customers with usable identifiers.
+**Needs verification** — pre-1994 direct mail sources and Shopee Open Platform's current identity masking policy.
 
-### Giá trị vòng đời khách hàng (customer lifetime value, CLV) — Sunil Gupta và Donald R. Lehmann (2003) và Fader, Hardie & Lee (2005a, 2005b)
+### Customer lifetime value (CLV) — Sunil Gupta and Donald R. Lehmann (2003) and Fader, Hardie & Lee (2005a, 2005b)
 
-CLV quy dòng lãi đóng góp kỳ vọng về hiện tại. BG/NBD ước lượng số lần mua lại, còn Gamma-Gamma ước lượng giá trị mỗi giao dịch.
-Lập KPI CLV theo nhóm khách cùng kỳ mua đầu, dùng lãi đóng góp từ tiền thực nhận sau đối soát và chi phí biến đổi, ghi rõ kỳ theo dõi bên cạnh CAC.
-Khi lịch sử mua lại ngắn hoặc thiếu định danh xuyên kênh, báo khoảng ước lượng theo nhóm khách cùng kỳ mua đầu.
+CLV discounts expected contribution profit to the present. BG/NBD estimates the number of repeat purchases, while Gamma-Gamma estimates the value per transaction.
+Define a CLV KPI by first-purchase cohort. Calculate contribution profit from reconciled actual payouts and variable costs, and show the observation period alongside CAC.
+When repeat-purchase history is short or cross-channel identifiers are missing, report an estimate range by first-purchase cohort.
 
-### Phễu marketing (AIDA) — Elias St. Elmo Lewis (1898), C.P. Russell (1921), Edward K. Strong Jr. (1925)
+### Marketing funnel (AIDA) — Elias St. Elmo Lewis (1898), C.P. Russell (1921), Edward K. Strong Jr. (1925)
 
-Chuỗi chú ý, quan tâm, mong muốn và hành động giúp đặt câu hỏi về từng bước mua. Sự kiện quan sát được chỉ đại diện gián tiếp cho các trạng thái này.
-Ghi tử số, mẫu số và cửa sổ đo cho từng bước từ hiển thị đến đơn đã đối soát. Tách tỷ lệ đặt đơn và tỷ lệ hoàn tất để thấy thất thoát sau mua.
-Chi tiết số báo gốc của Russell trên *Printers’ Ink* năm 1921 **cần kiểm tra lại**.
+Attention, interest, desire, and action help frame questions about each purchase step. Observed events are only indirect proxies for these states.
+Give the numerator, denominator, and measurement window for each stage from impression to reconciled order. Separate order placement and completion rates to show losses after purchase.
+Publication information for Russell's original 1921 issue of *Printers’ Ink* **needs verification**.
 
-### Chất lượng dịch vụ (SERVQUAL / RATER) — Parasuraman, Zeithaml & Berry (1985, 1988)
+### Service quality (SERVQUAL / RATER) — Parasuraman, Zeithaml & Berry (1985, 1988)
 
-Khoảng cách giữa cảm nhận và kỳ vọng được xem xét theo năm chiều gồm hữu hình, tin cậy, phản hồi, đảm bảo và thấu cảm.
-Đặt giao trễ, đơn không thành công và thời gian phản hồi chat cạnh lý do trả hàng. Ghi tên từng chỉ số vận hành để người đọc biết chiều dịch vụ nào đang được theo dõi.
-Review chỉ phản ánh trải nghiệm sau mua. Tiêu chí, trọng số và ngưỡng phạt Shop Health Score **cần kiểm tra lại** trên Seller Center.
+The gap between perceptions and expectations is examined across five dimensions: tangibles, reliability, responsiveness, assurance, and empathy.
+Show late deliveries, failed orders, and chat response time alongside reasons for returns. Name each operational metric so readers know which service dimension it tracks.
+Reviews reflect the post-purchase experience only. **Needs verification** — check Shop Health Score criteria, weights, and penalty thresholds in Seller Center.
 
-### Lý thuyết danh mục (portfolio theory) — Markowitz (1952), Cardozo & Smith (1983), Dorfman & Steiner (1954)
+### Portfolio theory — Markowitz (1952), Cardozo & Smith (1983), Dorfman & Steiner (1954)
 
-Rủi ro danh mục phụ thuộc cả hiệp phương sai giữa các thành phần. Độ nhạy của cầu với quảng cáo và giá giúp xem xét tổng mức chi.
-Đặt lợi ích của khoản chi kế tiếp cạnh độ biến động theo tuần và tương quan giữa các kênh. Dùng lãi từ tiền thực nhận, tách kỳ Mega Sale để cú tăng thuận lợi không bị đọc thành rủi ro giảm.
-Ứng dụng cho kênh quảng cáo số là phép mở rộng. Nguồn chuyên biệt cho công thức tối ưu kênh số **cần kiểm tra lại**.
+Portfolio risk depends in part on the covariance between components. The sensitivity of demand to advertising and prices helps assess total spend.
+Compare the benefit of incremental spend with weekly volatility and correlations across channels. Use profit based on actual payouts and treat Mega Sale periods separately so a favorable spike does not register as downside risk.
+Applying this to digital ad channels is an extension of the theory. **Needs verification** — specialized sources for formulas to optimize digital channels.
 
-Chi tiết và giới hạn áp dụng: [docs/research/bao-cao-shopee-omnichannel.md](../../docs/research/bao-cao-shopee-omnichannel.md)
+Details and limitations: [docs/research/shopee-omnichannel-research.md](../../docs/research/shopee-omnichannel-research.md)

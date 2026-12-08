@@ -1,23 +1,21 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TikTok Shop tuần</title>
-<!-- Mẫu artifact trình bày phát hiện (insight) kèm biểu đồ cho Claude thường (claude.ai, Desktop, mobile). Tạo: 21/10/2026.
-     Cách dùng: giữ nguyên phần style và script; chỉ thay object DATA. Trường chart của mỗi phát hiện lấy nguyên từ tool (tts_insights…).
-     Kiểu chart hỗ trợ: waterfall, stacked_area, line_anomaly, bar_diverging, pareto, line. Thiếu chart thì phát hiện chỉ hiện chữ. -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+<title>Weekly TikTok Shop</title>
+<!-- Artifact template for presenting findings with charts in regular Claude (claude.ai, Desktop, and mobile). Created 21/10/2026.
+     Keep the style and script sections intact. Replace only the DATA object. Copy each finding’s chart field directly from the tool (tts_insights, etc.).
+     Supported chart types are waterfall, stacked_area, line_anomaly, bar_diverging, pareto, and line. Findings without a chart display as text only. -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
-  :root { --bg:#ffffff; --fg:#1d1d2b; --muted:#5d5f73; --card:#f5f5fa; --line:#e2e2ec; --navy:#2a2b86; --gold:#fcaf16; --s3:#2e8f8a; --s4:#8a5cc7; --up:#1e8e5a; --down:#c8463d; --grid:#e8e8f0; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#13131d; --fg:#ececf4; --muted:#a4a6b9; --card:#1d1d2b; --line:#2d2d40; --navy:#9293ff; --s3:#46b8b1; --s4:#b48ae0; --up:#46c08a; --down:#ef7a70; --grid:#2a2a3b; } }
-  :root[data-theme="dark"] { --bg:#13131d; --fg:#ececf4; --muted:#a4a6b9; --card:#1d1d2b; --line:#2d2d40; --navy:#9293ff; --s3:#46b8b1; --s4:#b48ae0; --up:#46c08a; --down:#ef7a70; --grid:#2a2a3b; }
+  :root { --bg:#ffffff; --fg:#1d1d2b; --muted:#5d5f73; --card:#f5f5fa; --line:#e2e2ec; --brand:#2466DB; --accent:#E8743B; --s3:#2e8f8a; --s4:#8a5cc7; --up:#1e8e5a; --down:#c8463d; --grid:#e8e8f0; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#13131d; --fg:#ececf4; --muted:#a4a6b9; --card:#1d1d2b; --line:#2d2d40; --brand:#6EA0FF; --s3:#46b8b1; --s4:#b48ae0; --up:#46c08a; --down:#ef7a70; --grid:#2a2a3b; } }
+  :root[data-theme="dark"] { --bg:#13131d; --fg:#ececf4; --muted:#a4a6b9; --card:#1d1d2b; --line:#2d2d40; --brand:#6EA0FF; --s3:#46b8b1; --s4:#b48ae0; --up:#46c08a; --down:#ef7a70; --grid:#2a2a3b; }
   * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--fg); font-family:Montserrat, system-ui, sans-serif; line-height:1.5; }
+  body { margin:0; background:var(--bg); color:var(--fg); font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif; line-height:1.5; }
   main { max-width:980px; margin:0 auto; padding:20px 16px 40px; }
-  h1 { font-size:1.35rem; margin:0 0 4px; color:var(--navy); }
+  h1 { font-size:1.35rem; margin:0 0 4px; color:var(--brand); }
   .sub { color:var(--muted); margin:0 0 16px; font-size:.9rem; }
   .kpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; margin-bottom:18px; }
   .kpi { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
@@ -25,12 +23,12 @@
   .kpi .v { font-size:1.3rem; font-weight:700; }
   .kpi .d { font-size:.82rem; font-weight:600; }
   .good { color:var(--up); } .bad { color:var(--down); } .neutral { color:var(--muted); }
-  .lead { border-left:4px solid var(--gold); padding:8px 12px; background:var(--card); border-radius:0 8px 8px 0; margin-bottom:18px; }
+  .lead { border-left:4px solid var(--accent); padding:8px 12px; background:var(--card); border-radius:0 8px 8px 0; margin-bottom:18px; }
   .card { border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:14px; }
   .card h2 { font-size:1rem; margin:0 0 6px; }
   .meta { font-size:.78rem; color:var(--muted); margin-bottom:6px; }
   .tag { display:inline-block; padding:1px 8px; border-radius:99px; background:var(--card); border:1px solid var(--line); margin-right:6px; }
-  .action { margin-top:6px; font-size:.9rem; } .action b { color:var(--navy); }
+  .action { margin-top:6px; font-size:.9rem; } .action b { color:var(--brand); }
   .chart { position:relative; height:280px; margin-top:10px; }
   .notes { font-size:.8rem; color:var(--muted); margin-top:20px; }
   .notes li { margin-bottom:3px; }
@@ -39,56 +37,56 @@
 <body>
 <main id="app"></main>
 <script>
-// ===== Claude chỉ thay DATA. Số để dạng số thô (VNĐ); chữ viết sẵn kiểu Việt Nam. =====
+// ===== Claude replaces only DATA. Keep raw numbers (VND) and write out the text in Vietnamese. =====
 const DATA = {
-  title: 'TikTok Shop <KY_BAO_CAO>',
-  subtitle: 'So với <KY_SO_SANH> · nguồn: MCP omnichannel',
-  lead: '<NHAN_DINH_CHINH>',
+  title: 'TikTok Shop <REPORTING_PERIOD>',
+  subtitle: 'Compared with <COMPARISON_PERIOD> · source: MCP omnichannel',
+  lead: '<KEY_FINDING>',
   kpis: [
     { label: 'GMV Analytics', value: 0, format: 'vnd', delta_pct: 0, up_is_good: true },
-    { label: 'Số đơn', value: 0, format: 'number', delta_pct: 0, up_is_good: true }
+    { label: 'Orders', value: 0, format: 'number', delta_pct: 0, up_is_good: true }
   ],
   insights: [
-    { title: '<PHAT_HIEN>', text: '<BANG_CHUNG>', action: '<VIEC_CAN_LAM>', confidence: '',
-      chart: { type: 'waterfall', labels: ['Kỳ trước', 'Lượt hiển thị', 'Tỉ lệ click', 'Tỉ lệ ra đơn', 'Giá trị đơn', 'Kỳ này'], values: [0, 0, 0, 0, 0, 0] } }
+    { title: '<FINDING>', text: '<EVIDENCE>', action: '<ACTION>', confidence: '',
+      chart: { type: 'waterfall', labels: ['Previous period', 'Impressions', 'Click-through rate', 'Order conversion rate', 'Order value', 'Current period'], values: [0, 0, 0, 0, 0, 0] } }
   ],
-  warnings: ['Mẫu khởi tạo. Thay các giá trị 0 và placeholder bằng dữ liệu kỳ báo cáo trước khi trình bày.'],
+  warnings: ['Starter template. Replace the 0 values and placeholders with data for the reporting period before presenting.'],
   sources: ['TikTok Shop Analytics qua MCP omnichannel (tool tts_insights)']
 };
 
-// ===== Không sửa phần dưới =====
+// ===== Do not edit below this line =====
 const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const nf = new Intl.NumberFormat('vi-VN');
 function vnd(v, short = true) {
   if (v === null || v === undefined || isNaN(v)) return '—';
   const a = Math.abs(v), s = v < 0 ? '−' : '';
-  if (short && a >= 1e9) return s + nf.format(Math.round(a / 1e7) / 100) + ' tỷ';
-  if (short && a >= 1e6) return s + nf.format(Math.round(a / 1e4) / 100) + ' triệu';
-  return s + nf.format(Math.round(a)) + ' VNĐ';
+  if (short && a >= 1e9) return s + nf.format(Math.round(a / 1e7) / 100) + ' bn';
+  if (short && a >= 1e6) return s + nf.format(Math.round(a / 1e4) / 100) + ' m';
+  return s + nf.format(Math.round(a)) + ' VND';
 }
 const fmt = (v, f) => (f === 'vnd' ? vnd(v) : f === 'pct' ? nf.format(v) + '%' : f === 'ratio' ? nf.format(v) : nf.format(v));
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-// Màn hình hẹp (điện thoại) thì nhãn ngắn hơn để không bị cắt mép; tên đầy đủ vẫn hiện trong tooltip
+// Shorten labels on narrow screens (phones) to prevent clipping. Tooltips still show full names.
 const short = (s, n = innerWidth < 520 ? 16 : 34) => (String(s).length > n ? String(s).slice(0, n - 1) + '…' : String(s));
 const dateVN = (s) => (/^\d{4}-\d{2}-\d{2}$/.test(s) ? s.slice(8, 10) + '/' + s.slice(5, 7) : s);
-// Cùng thứ tự màu với scripts/dashboard.mjs: navy, vàng, xanh ngọc, tím; "Khác" màu xám
-const PALETTE = () => [css('--navy'), css('--gold'), css('--s3'), css('--s4'), css('--muted')];
+// Use the same color order as scripts/dashboard.mjs (navy, yellow, teal, purple). "Other" is gray.
+const PALETTE = () => [css('--brand'), css('--accent'), css('--s3'), css('--s4'), css('--muted')];
 
 function render() {
   const app = document.getElementById('app');
   const kpis = (DATA.kpis || []).map((k) => {
     const d = k.delta_pct, good = k.up_is_good === null || d === undefined || d === null ? 'neutral' : (d >= 0) === (k.up_is_good !== false) ? 'good' : 'bad';
-    return `<div class="kpi"><div class="l">${esc(k.label)}</div><div class="v">${esc(fmt(k.value, k.format))}</div>${d === undefined || d === null ? '' : `<div class="d ${good}">${d >= 0 ? '+' : '−'}${nf.format(Math.abs(d))}% so với kỳ trước</div>`}</div>`;
+    return `<div class="kpi"><div class="l">${esc(k.label)}</div><div class="v">${esc(fmt(k.value, k.format))}</div>${d === undefined || d === null ? '' : `<div class="d ${good}">${d >= 0 ? '+' : '−'}${nf.format(Math.abs(d))}% vs. previous period</div>`}</div>`;
   }).join('');
   const cards = (DATA.insights || []).map((x, i) => `<section class="card"><h2>${i + 1}. ${esc(x.title)}</h2>
-    <div class="meta">${x.confidence ? `<span class="tag">Tin cậy: ${esc(x.confidence)}</span>` : ''}</div>
-    <div>${esc(x.text)}</div>${x.action ? `<div class="action"><b>Nên làm:</b> ${esc(x.action)}</div>` : ''}
+    <div class="meta">${x.confidence ? `<span class="tag">Confidence: ${esc(x.confidence)}</span>` : ''}</div>
+    <div>${esc(x.text)}</div>${x.action ? `<div class="action"><b>Recommended action:</b> ${esc(x.action)}</div>` : ''}
     ${x.chart ? `<div class="chart"><canvas id="c${i}" aria-label="${esc(x.title)}"></canvas></div>` : ''}</section>`).join('');
   app.innerHTML = `<h1>${esc(DATA.title)}</h1><p class="sub">${esc(DATA.subtitle)}</p>${kpis ? `<div class="kpis">${kpis}</div>` : ''}
     ${DATA.lead ? `<div class="lead">${esc(DATA.lead)}</div>` : ''}${cards}
-    <div class="notes"><b>Lưu ý</b><ul>${(DATA.warnings || []).map((w) => `<li>${esc(w)}</li>`).join('')}</ul><b>Nguồn</b><ul>${(DATA.sources || []).map((w) => `<li>${esc(w)}</li>`).join('')}</ul></div>`;
-  if (!window.Chart) return; // không tải được thư viện: vẫn đọc được phần chữ
-  Chart.defaults.font.family = 'Montserrat, system-ui, sans-serif';
+    <div class="notes"><b>Notes</b><ul>${(DATA.warnings || []).map((w) => `<li>${esc(w)}</li>`).join('')}</ul><b>Sources</b><ul>${(DATA.sources || []).map((w) => `<li>${esc(w)}</li>`).join('')}</ul></div>`;
+  if (!window.Chart) return; // Text remains available if the library fails to load
+  Chart.defaults.font.family = 'system-ui, -apple-system, "Segoe UI", Arial, sans-serif';
   Chart.defaults.color = css('--muted');
   Chart.defaults.borderColor = css('--grid');
   (DATA.insights || []).forEach((x, i) => { if (x.chart) { try { const c = draw(document.getElementById('c' + i), x.chart); if (c && /bar_diverging|pareto/.test(x.chart.type)) c.$full = x.chart.labels; } catch (e) { console.warn(e); } } });
@@ -99,21 +97,21 @@ const moneyTip = { callbacks: { title: (items) => items[0]?.chart.$full?.[items[
 function draw(canvas, ch) {
   const base = { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' }, tooltip: moneyTip } };
   if (ch.type === 'waterfall') {
-    // Cột đầu và cuối là tổng; cột giữa là phần đóng góp, nổi từ mức cộng dồn trước đó
+    // The first and last bars are totals. Intermediate bars show contributions starting at the previous running total.
     let run = ch.values[0];
     const bars = ch.values.map((v, i) => {
       if (i === 0 || i === ch.values.length - 1) return [0, v];
       const r = [run, run + v]; run += v; return r;
     });
-    const colors = ch.values.map((v, i) => (i === 0 || i === ch.values.length - 1 ? css('--navy') : v >= 0 ? css('--up') : css('--down')));
+    const colors = ch.values.map((v, i) => (i === 0 || i === ch.values.length - 1 ? css('--brand') : v >= 0 ? css('--up') : css('--down')));
     return new Chart(canvas, { type: 'bar', data: { labels: ch.labels, datasets: [{ data: bars, backgroundColor: colors, borderRadius: 4 }] },
       options: { ...base, plugins: { legend: { display: false }, tooltip: moneyTip }, scales: { y: { ...moneyAxis, beginAtZero: false } } } });
   }
   if (ch.type === 'stacked_area') {
-    // Tối đa 4 nguồn lớn nhất, phần còn lại gộp thành "Khác"
+    // Keep up to the 4 largest sources and group the rest as "Other"
     const ranked = [...ch.series].sort((a, b) => b.data.reduce((s, v) => s + (v || 0), 0) - a.data.reduce((s, v) => s + (v || 0), 0));
     const keep = ranked.slice(0, 4), rest = ranked.slice(4);
-    if (rest.length) keep.push({ name: 'Khác', data: ch.labels.map((_, j) => rest.reduce((s, r) => s + (r.data[j] || 0), 0)) });
+    if (rest.length) keep.push({ name: 'Other', data: ch.labels.map((_, j) => rest.reduce((s, r) => s + (r.data[j] || 0), 0)) });
     const pal = PALETTE();
     return new Chart(canvas, { type: 'line', data: { labels: ch.labels.map(dateVN), datasets: keep.map((s, k) => ({ label: s.name, data: s.data, fill: true, backgroundColor: pal[k] + '55', borderColor: pal[k], pointRadius: 0, tension: .15 })) },
       options: { ...base, interaction: { mode: 'index', intersect: false }, scales: { y: { ...moneyAxis, stacked: true }, x: { stacked: true } } } });
@@ -121,8 +119,8 @@ function draw(canvas, ch) {
   if (ch.type === 'line_anomaly') {
     const [actual, baseline] = ch.series;
     return new Chart(canvas, { type: 'line', data: { labels: ch.labels.map(dateVN), datasets: [
-      { label: actual.name, data: actual.data, borderColor: css('--navy'), backgroundColor: css('--navy'), tension: .15,
-        pointRadius: ch.labels.map((_, j) => (ch.flags?.[j] ? 6 : 2)), pointBackgroundColor: ch.labels.map((_, j) => (ch.flags?.[j] ? css('--down') : css('--navy'))) },
+      { label: actual.name, data: actual.data, borderColor: css('--brand'), backgroundColor: css('--brand'), tension: .15,
+        pointRadius: ch.labels.map((_, j) => (ch.flags?.[j] ? 6 : 2)), pointBackgroundColor: ch.labels.map((_, j) => (ch.flags?.[j] ? css('--down') : css('--brand'))) },
       ...(baseline ? [{ label: baseline.name, data: baseline.data, borderColor: css('--muted'), borderDash: [5, 4], pointRadius: 0, tension: .15 }] : [])] },
       options: { ...base, scales: { y: moneyAxis } } });
   }
@@ -131,9 +129,9 @@ function draw(canvas, ch) {
       options: { ...base, indexAxis: 'y', plugins: { legend: { display: false }, tooltip: moneyTip }, scales: { x: moneyAxis } } });
   }
   if (ch.type === 'pareto') {
-    // Không dùng trục thứ hai: phần trăm cộng dồn ghi ngay trong nhãn
+    // Use one axis and show cumulative percentages in the labels
     const labels = ch.labels.map((l, j) => `${short(l, innerWidth < 520 ? 10 : 28)} (${nf.format(ch.cumulative_pct[j])}%)`);
-    return new Chart(canvas, { type: 'bar', data: { labels, datasets: [{ data: ch.values, backgroundColor: css('--navy'), borderRadius: 4 }] },
+    return new Chart(canvas, { type: 'bar', data: { labels, datasets: [{ data: ch.values, backgroundColor: css('--brand'), borderRadius: 4 }] },
       options: { ...base, indexAxis: 'y', plugins: { legend: { display: false }, tooltip: moneyTip }, scales: { x: moneyAxis } } });
   }
   if (ch.type === 'line') {

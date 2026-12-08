@@ -1,17 +1,17 @@
 ---
 name: "data-freshness"
-description: "Kiểm tra dữ liệu kênh bán và quảng cáo đã cập nhật đến đâu, job đồng bộ nào đang lỗi hoặc bỏ qua, qua tool data_freshness. Chỉ chạy khi người dùng gõ lệnh này hoặc yêu cầu rõ; câu hỏi có số thường đã tự kiểm độ mới qua skill channel-data-rules."
+description: "Use the data_freshness tool to check how current sales channel and advertising data is and which sync jobs are failing or being skipped. Run only when the user invokes this command or explicitly requests the check. Questions involving metrics normally check freshness automatically through the channel-data-rules skill."
 disable-model-invocation: true
 ---
 
-# Kiểm tra độ mới của dữ liệu
+# Check data freshness
 
-Gọi tool `data_freshness` của MCP `omnichannel`, rồi trả lời:
+Call the `data_freshness` tool on the `omnichannel` MCP server, then respond with:
 
-1. Bảng **ngày mới nhất có số**, nhóm theo kênh (TikTok Shop: đơn, Analytics shop, sản phẩm, video, LIVE, affiliate, quyết toán, tiền chờ quyết toán; Meta: tài khoản, campaign, mẫu quảng cáo, breakdown). Ngày viết DD/MM/YYYY.
-2. Bảng **job đồng bộ**: lượt chạy gần nhất, trạng thái, lần thành công gần nhất, lý do (`last_message`). `last_ok_vn` là 01/01/1970 nghĩa là job chưa từng chạy thành công.
-3. Kết luận một câu: dữ liệu có đủ mới để phân tích hôm nay không. Nếu job đang `skipped` thì nêu việc cần làm (thiếu token hay khoá nào) và ai làm (DevOps hay người giữ tài khoản kênh).
+1. A table of the **latest dates with data**, grouped by channel (TikTok Shop: orders, Shop Analytics, products, videos, LIVE, affiliates, settlements, pending settlements. Meta: accounts, campaigns, ads, breakdowns). Format dates as DD/MM/YYYY.
+2. A table of **sync jobs** showing the latest run, status, last successful run, and reason (`last_message`). A `last_ok_vn` of 01/01/1970 means the job has never succeeded.
+3. A one-sentence conclusion on whether the data is current enough for today's analysis. If a job is `skipped`, say which token or key is missing and who must act (DevOps or the channel account owner).
 
-Không suy đoán thêm ngoài số tool trả về.
+Avoid speculation beyond what the tool returns.
 
-Bước cuối, mời đánh giá theo mục 8 của skill `channel-data-rules`: kết quả tool nào trong lần chạy này có `csat.due` thì mời với `trigger: "sessions"`; không có `due` mà có `csat.eligible` thì mời với `trigger: "after_report"`; không có khối `csat` thì thôi.
+As the final step, invite feedback according to section 8 of the `channel-data-rules` skill. If any tool result in this run includes `csat.due`, use `trigger: "sessions"`. If there is no `due` but a result includes `csat.eligible`, use `trigger: "after_report"`. If there is no `csat` block, skip the invitation.

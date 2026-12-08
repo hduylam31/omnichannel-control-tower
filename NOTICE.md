@@ -1,16 +1,16 @@
-# Ghi chú bản quyền bên thứ ba
+# Third-party copyright notices
 
-Omnichannel Control Tower được phân phối theo giấy phép trong `LICENSE`. Một số phần lấy ý hoặc chuyển thể phương pháp từ các dự án mã nguồn mở dưới đây. Nội dung đã được viết lại bằng tiếng Việt theo tool và dữ liệu của Hub, không chép nguyên văn; ghi chú bản quyền và giấy phép MIT của từng dự án vẫn áp dụng cho phần lấy từ dự án đó.
+Omnichannel Control Tower is distributed under the license in `LICENSE`. Some sections draw on or adapt methods from the open-source projects below. The material was rewritten in Vietnamese for the Hub's tools and data rather than copied verbatim. Each project's copyright notice and MIT license continue to apply to the material drawn from that project.
 
-| Dự án | Bản quyền | Giấy phép | Phần trong plugin |
+| Project | Copyright | License | Material in the plugin |
 |---|---|---|---|
-| [claude-ads](https://github.com/AgriciDaniel/claude-ads) | Copyright (c) 2026 Daniel Agrici (AgriciDaniel) | MIT | `meta-ads-audit`, `tiktok-ads-audit` (danh mục kiểm tra), mục "Nội dung quảng cáo" và hợp đồng đề xuất trong `meta-ads-expert`, mục đọc kết quả thử nghiệm trong `channel-analytics` |
-| [agents](https://github.com/wshobson/agents) (`kpi-dashboard-design`) | Copyright (c) 2024 Seth Hobson | MIT | Phương pháp trong `kpi-dashboards` và `channel-analytics` |
-| [data-analytics-skills](https://github.com/nimrodfisher/data-analytics-skills) | Copyright (c) 2026 Nimrod Fisher | MIT | Phương pháp trong `kpi-dashboards` và `channel-analytics` |
+| [claude-ads](https://github.com/AgriciDaniel/claude-ads) | Copyright (c) 2026 Daniel Agrici (AgriciDaniel) | MIT | Checklists in `meta-ads-audit` and `tiktok-ads-audit`, the "Ad creative" section and recommendation contract in `meta-ads-expert`, and the section on interpreting test results in `channel-analytics` |
+| [agents](https://github.com/wshobson/agents) (`kpi-dashboard-design`) | Copyright (c) 2024 Seth Hobson | MIT | Methods in `kpi-dashboards` and `channel-analytics` |
+| [data-analytics-skills](https://github.com/nimrodfisher/data-analytics-skills) | Copyright (c) 2026 Nimrod Fisher | MIT | Methods in `kpi-dashboards` and `channel-analytics` |
 
-## Giấy phép MIT
+## MIT License
 
-Áp dụng cho từng dự án trên, với dòng bản quyền tương ứng trong bảng.
+The following license applies to each project above, with its corresponding copyright line from the table.
 
 ```
 MIT License

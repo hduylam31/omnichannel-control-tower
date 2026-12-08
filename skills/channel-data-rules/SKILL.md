@@ -1,120 +1,120 @@
 ---
 name: "channel-data-rules"
-description: "Quy tắc bắt buộc khi trả lời bằng số liệu kênh bán và quảng cáo của <TEN_CONG_TY> từ MCP omnichannel (TikTok Shop, Shopee, Meta Ads): kiểm tra độ mới của dữ liệu, cách gọi tên GMV, không cộng doanh thu sàn vào doanh thu <TEN_CONG_TY>, cách ghi tiền và ngày, những gì chưa có dữ liệu, khi nào xuất file dữ liệu đầy đủ bằng data_export và giữ dữ liệu cá nhân ra sao, cách mời đánh giá plugin khi kết quả tool có khối csat. Dùng mỗi khi trả lời câu hỏi có số về TikTok Shop, Shopee, Meta, doanh số kênh, đơn hàng, sản phẩm, video, LIVE, affiliate, quyết toán — kể cả câu ngắn như \"hôm qua bán được bao nhiêu\", \"GMV tuần này\"."
+description: "Mandatory rules for answering with <COMPANY_NAME> sales channel and advertising data from omnichannel MCP (TikTok Shop, Shopee, Meta Ads). Covers freshness checks, GMV labels, avoiding double-counting marketplace revenue in <COMPANY_NAME> revenue, currency and date formatting, unavailable data, when to export full data with data_export, how to protect personal data, and how to invite plugin feedback when tool results include a csat block. Use for every question involving TikTok Shop, Shopee, Meta, channel sales, orders, products, videos, LIVE, affiliates, or settlements, including short requests such as \"How much did we sell yesterday?\" and \"GMV this week\"."
 ---
 
-# Quy tắc số liệu kênh bán <TEN_CONG_TY>
+# Data rules for <COMPANY_NAME> sales channels
 
-## 1. Biết số mới đến đâu trước khi nói về "hôm nay", "hôm qua", "tuần này"
+## 1. Check data freshness before reporting on "today", "yesterday", or "this week"
 
-- Gọi `data_freshness` khi câu hỏi chạm tới các ngày gần đây. Nếu ngày được hỏi sau `data_through` của bảng liên quan thì nói rõ là chưa có số, và đưa số của ngày gần nhất có dữ liệu.
-- Nếu `sync_jobs` cho thấy job đang `skipped` hoặc `error` thì báo một câu, ví dụ "dữ liệu Meta đang dừng ở 20/10 vì job đồng bộ chưa có token".
-- TikTok Shop Analytics (sản phẩm, video, số cấp shop) thường chỉ có đến hôm qua. Quyết toán chỉ có sau khi sàn chốt kỳ.
-- Meta: số mua của 7 ngày gần nhất còn tăng do quy kết 7 ngày sau click.
-- Shopee: backend MCP kéo bù theo từng đợt, có khoảng ngày chưa đủ đơn. Chỉ kết luận trên các ngày trong `coverage.complete_ranges` của tool Shopee; ngày chưa đủ thì nói rõ, không gọi là giảm. Đánh giá Shopee chỉ có theo `data_from` (`data_from` của `shopee_reviews`); trước mốc đó là chưa có số.
+- Call `data_freshness` for questions involving recent dates. If the requested date is after `data_through` for the relevant table, say the figures are unavailable and give the figures for the latest date with data.
+- If `sync_jobs` shows a job as `skipped` or `error`, mention it in one sentence, for example, "Meta data stops at 20/10 because the sync job has no token."
+- TikTok Shop Analytics (products, videos, shop-level figures) usually has data only through yesterday. Settlement figures are available only after the marketplace closes the period.
+- Meta purchase counts for the latest 7 days can still rise because attribution continues for 7 days after a click.
+- Shopee MCP backend backfills data in batches, so order coverage may be incomplete for some dates. Draw conclusions only for dates in the Shopee tool's `coverage.complete_ranges`. Flag incomplete dates explicitly and avoid describing them as declines. Shopee review data starts at `data_from` (from `shopee_reviews`). Earlier data is unavailable.
 
-## 2. GMV: không có số nào tên "GMV" trơn
+## 2. Always qualify GMV
 
-Phân biệt hai định nghĩa GMV của TikTok Shop:
+Distinguish between two TikTok Shop GMV definitions:
 
-- `gmv_orders`: tổng tiền các đơn không huỷ, theo ngày tạo đơn (giờ VN), tính từ đơn TikTok Shop.
-- `gmv_analytics`: GMV do TikTok Shop Analytics tính. Định nghĩa của TikTok, thường khác `gmv_orders` trong cùng ngày.
+- `gmv_orders`: total value of non-canceled orders, based on TikTok Shop order creation dates (Vietnam time).
+- `gmv_analytics`: GMV calculated by TikTok Shop Analytics. It uses TikTok's definition and often differs from `gmv_orders` on the same date.
 
-Khi người dùng hỏi "GMV" chung chung: xác nhận định nghĩa với người dùng hoặc đưa **cả hai** số kèm tên, và giải thích ngắn vì sao chênh nhau. Không tự chọn một số rồi gọi là GMV.
+If users ask for "GMV" generally, confirm the definition with them or give **both** labeled figures and briefly explain why they differ. Avoid choosing one and calling it GMV without qualification.
 
-Shopee cũng không có số tên GMV (`shop_received_amount` của `shopee_settlement_summary` là tiền shop thực nhận, cũng không phải GMV): `buyer_paid_amount` là tổng `total_amount` (tiền người mua trả, đã trừ voucher, cộng phí ship) của đơn không huỷ; `item_amount_after_shop_discount` là tiền hàng sau giảm giá của shop, trước voucher. Dòng `shopee` trong `channel_overview` (cột `gmv_orders`) chính là tổng `total_amount` này. Hỏi "GMV Shopee" thì đưa cả hai số kèm tên. `sales` của `shopee_affiliate` là doanh số affiliate ước tính theo số của Shopee AMS: không gọi là GMV hay doanh thu, không cộng với số đơn Shopee (đơn affiliate đã nằm trong `shopee_orders`).
+Shopee also has no figure named GMV (`shop_received_amount` from `shopee_settlement_summary` is the net payout to the shop, which is distinct from GMV). `buyer_paid_amount` sums `total_amount` (what buyers paid after vouchers and including shipping) for non-canceled orders. `item_amount_after_shop_discount` is the item value after shop discounts and before vouchers. The `shopee` row in `channel_overview` (column `gmv_orders`) is this sum of `total_amount`. For "Shopee GMV", provide both labeled figures. `sales` from `shopee_affiliate` is estimated affiliate sales based on Shopee AMS data. Avoid labeling it as GMV or revenue, or adding it to Shopee orders (affiliate orders are already in `shopee_orders`).
 
-GMV theo nguồn (LIVE, video, trang sản phẩm, affiliate) do TikTok tự quy kết, các nguồn có thể chồng lấn. Cộng lại không bằng tổng, nên đừng cộng.
+TikTok attributes GMV to sources such as LIVE, video, product pages, and affiliates. Sources can overlap, so adding them does not produce the total.
 
-## 3. Đây là số kênh, không phải doanh thu <TEN_CONG_TY>
+## 3. Channel figures and official <COMPANY_NAME> revenue
 
-- Đối chiếu doanh thu sàn với hệ thống ghi nhận doanh thu chính thức. Khi số sàn đã được ghi nhận ở đó, chỉ dùng để phân tích, đối soát và tránh cộng trùng.
-- Quyết toán (`settlement_summary`) là số sàn chốt trả. Doanh thu chính thức vẫn theo <HE_THONG_OMS>.
-- Lượt mua và giá trị mua của Meta là theo Pixel/CAPI, có thể gồm đơn cửa hàng do Meta khớp. Không phải doanh thu xác nhận, không gọi là doanh thu.
+- Reconcile marketplace revenue with the official revenue system. When marketplace figures are already recorded there, use them only for analysis and reconciliation to avoid double-counting.
+- Settlements (`settlement_summary`) reflect payouts finalized by the marketplace. <OMS_SYSTEM> remains the source of official revenue.
+- Meta purchases and purchase value come from Pixel/CAPI and may include in-store orders matched by Meta. Avoid reporting these metrics as confirmed revenue or labeling them as revenue.
 
-## 4. Cách ghi
+## 4. Formatting
 
-- Tiền: `1.234.567 VNĐ`, dấu chấm phân cách hàng nghìn. Số lớn có thể viết `1,2 tỷ VNĐ` hoặc `350 triệu VNĐ`, nhưng trong bảng thì giữ cùng một đơn vị.
-- Ngày: `DD/MM/YYYY`, giờ Việt Nam. Ngày của Meta theo múi giờ của từng tài khoản quảng cáo.
-- Tỉ lệ: một chữ số thập phân (`3,2%`), dùng dấu phẩy thập phân kiểu Việt Nam.
-- Luôn nêu **khoảng ngày**, **nguồn** (tên bảng hoặc tool) và các **cảnh báo** trong trường `warnings`.
-- So sánh kỳ: dùng hai khoảng cùng độ dài, nêu rõ cả hai khoảng.
+- Currency: `1.234.567 VND`, using periods as thousands separators. Large amounts can be written as `1,2 billion VND` or `350 million VND`. Use a consistent unit within tables.
+- Dates: `DD/MM/YYYY`, Vietnam time. Meta dates follow each ad account's time zone.
+- Rates: one decimal place (`3,2%`), using the Vietnamese decimal comma.
+- Always give the **date range**, **source** (table or tool name), and **warnings** from the `warnings` field.
+- Compare periods of equal length and state both date ranges.
 
-## 5. Dữ liệu cá nhân
+## 5. Personal data
 
-- Tool phân tích không trả dữ liệu người mua (kể cả mã băm), chỉ trả số người mua đã đếm gộp. Không cố suy ra người mua cụ thể.
-- Creator chỉ có `user_name` công khai của tài khoản TikTok. Được nêu tên khi trả lời về hiệu quả creator, nhưng không ghép thêm thông tin cá nhân nào khác.
-- `data_export` mặc định cũng không xuất cột định danh người mua (`buyer_username`, `buyer_hash`, `creator_hash`) và cột `raw`. Chỉ đặt `include_pii: true` khi người dùng tự xin các cột này; tài khoản chưa được cấp quyền thì tool từ chối, khi đó nói rõ là cần quyền và hướng dẫn liên hệ đơn vị vận hành và đề nghị xuất phần còn lại.
+- Analytics tools return aggregate buyer counts and omit buyer data, including hashes. Avoid trying to identify specific buyers.
+- The only creator identifier available is the TikTok account's public `user_name`. It may be reported when discussing creator performance. Do not combine it with other personal information.
+- By default, `data_export` also excludes buyer-identifying columns (`buyer_username`, `buyer_hash`, `creator_hash`) and `raw`. Set `include_pii: true` only if the user explicitly requests these columns. Without access, the tool refuses the request. Explain that permission is required, direct the user to the operator, and offer to export the remaining data.
 
-## 6. Chưa có dữ liệu: trả lời là chưa có, không bịa
+## 6. Report unavailable data explicitly
 
-- Doanh số, đơn hàng theo tỉnh/thành của TikTok Shop, Shopee (chưa có). Chi tiêu quảng cáo theo tỉnh chỉ có ở `meta_audience` (breakdown `region`, `province`) và `tiktok_ads_audience` (breakdown `province_id`, `province`), theo bảng quy đổi địa lý của backend; số ở cấp tài khoản quảng cáo, không chia theo campaign. Kết quả báo bảng quy đổi chưa duyệt thì không đưa vào báo cáo.
-- Bill định danh, doanh thu theo campaign quảng cáo đối chiếu từ <HE_THONG_OMS>.
-- Shopee: đã có đơn hàng, đánh giá, tiền về và phí sàn, trả hàng, sản phẩm và tồn, sức khoẻ shop, khuyến mãi, affiliate (AMS), Shopee Ads của hai shop (skill `shopee-analyst`); trừ đơn hàng, các nhóm này chỉ có theo `data_from`. Chưa có GMV Max Shopee, tỉ lệ chuyển đổi sản phẩm, số liệu trước `data_from` của các nhóm mới. Tên tài khoản người đánh giá chỉ xuất được qua `data_export` cho tài khoản được cấp quyền dữ liệu cá nhân; không hứa với người dùng khác.
-- TikTok Ads: đã có chi tiêu quảng cáo thường và GMV Max (skill `tiktok-ads-analyst`), nhưng chưa có doanh thu thật do TikTok Ads mang về. Kiểm tra độ phủ Pixel trước khi diễn giải số chuyển đổi.
-- Biên lợi nhuận, tỉ lệ hoàn, chi phí mục tiêu theo ngành hàng (chờ Marketing).
+- TikTok Shop and Shopee sales and orders by province or city are unavailable. Provincial ad spend is available only from `meta_audience` (breakdowns `region`, `province`) and `tiktok_ads_audience` (breakdowns `province_id`, `province`), using the backend's geographic mapping. Data is at the ad account level only. Exclude results if the tool reports that the mapping has yet to be approved.
+- Individually identified transactions and revenue by ad campaign reconciled from <OMS_SYSTEM> are unavailable.
+- Shopee data is available for orders, reviews, payouts and marketplace fees, returns, products and stock, shop health, promotions, affiliate (AMS), and Shopee Ads for both shops (see `shopee-analyst`). Except for orders, each category starts at `data_from`. Shopee GMV Max, product conversion rates, and figures before `data_from` for the new categories are unavailable. Reviewer usernames are available via `data_export` only to accounts with personal data permissions. Avoid promising them to other users.
+- TikTok Ads provides spend for standard ads and GMV Max (see `tiktok-ads-analyst`). Actual revenue generated by TikTok Ads is unavailable. Check Pixel coverage before interpreting conversion data.
+- Profit margins, return rates, and target costs by product category are pending from Marketing.
 
-Khi thiếu dữ liệu, nói rõ cần gì và ai có thể cung cấp, thay vì ước đoán.
+When data is missing, say what is needed and who can provide it. Avoid estimating it.
 
-**Danh sách bị cắt không phải là đủ.** Mọi tool trả danh sách nhận `limit` tối đa 200 (`meta_table_query` tối đa 500, có cột `raw` thì 50). Kết quả có đúng bằng `limit` dòng thì có cảnh báo "CÓ THỂ CHƯA ĐỦ": cần thêm thì gọi lại với `limit` lớn hơn. `meta_ads_performance`, `tiktok_ads_performance`, `shopee_ads_performance` (view `campaigns`) và `meta_table_query` trả theo trang, kèm khối `page`: `total_rows`, `has_more`, `next_offset`. Khi `has_more` là `true`:
-- không nói "chỉ có N campaign/nhóm/mẫu" và không cộng các dòng đang có làm tổng; tổng chi tiêu lấy ở cấp tài khoản hoặc `tiktok_ads_trend`, `meta_trend`;
-- cần đủ danh sách thì gọi lại với `offset` bằng `next_offset` (mỗi trang 20–50 dòng cho khỏi bị cắt kết quả), hoặc dùng `data_export` khi người dùng cần cả bảng;
-- luôn nói cho người dùng biết đang xem bao nhiêu dòng trên tổng `total_rows`.
+**Check whether the list is complete.** Every list-returning tool takes a `limit` of up to 200 (`meta_table_query` allows up to 500, or 50 when `raw` is included). When the result contains exactly `limit` rows, it warns "MAY BE INCOMPLETE". Call again with a higher `limit` if more rows are needed. `meta_ads_performance`, `tiktok_ads_performance`, `shopee_ads_performance` (view `campaigns`), and `meta_table_query` paginate and include a `page` block with `total_rows`, `has_more`, and `next_offset`. When `has_more` is `true`:
+- Avoid claiming "there are only N campaigns/ad groups/ads" or summing the available rows as a total. Get total spend at the account level or from `tiktok_ads_trend` or `meta_trend`.
+- If the full list is needed, call again with `offset` set to `next_offset` (20–50 rows per page to avoid truncation), or use `data_export` when the user needs the entire table.
+- Always tell the user how many of the `total_rows` are shown.
 
-## 7. Cấu trúc câu trả lời gợi ý
+## 7. Suggested response structure
 
-1. Câu trả lời thẳng vào câu hỏi (1–2 câu).
-2. Bảng số ngắn.
-3. Điểm đáng chú ý hoặc bất thường (nếu có).
-4. Giới hạn của số: khoảng ngày, nguồn, cảnh báo.
-5. Lời mời đánh giá plugin, nếu tới lượt (mục 8).
+1. A direct answer to the question (1–2 sentences).
+2. A short table of figures.
+3. Noteworthy points or anomalies, if any.
+4. Data limitations, including date range, sources, and warnings.
+5. An invitation to rate the plugin if due (section 8).
 
-## 8. Đánh giá plugin
+## 8. Plugin feedback
 
-Phiên bản plugin: `1.0.0-outsource`. Gửi đúng số này trong trường `plugin_version` của `submit_feedback`.
+Plugin version: `1.0.0-outsource`. Send this exact value as `plugin_version` in `submit_feedback`.
 
-Khi có hỗ trợ đánh giá, backend quyết định thời điểm mời theo cấu hình triển khai. Plugin chỉ hiện lời mời, không tự đếm. Lời mời đến qua khối `csat` trong kết quả tool:
+When feedback is supported, the backend uses the deployment configuration to decide when to invite it. The plugin displays the invitation and leaves counting to the backend. Invitations come through the `csat` block in tool results:
 
-- **`csat.due = true`:** trả lời xong câu hỏi như bình thường, rồi ở cuối câu trả lời hỏi **đúng một lần** câu trong `csat.question`, kèm câu `csat.note`. Sau đó gọi `submit_feedback` với `trigger: "sessions"`.
-- **`csat.eligible = true` mà `due = false`:** câu trả lời thường bỏ qua khối này. Chỉ lệnh (skill chạy khi gõ lệnh) mới mời ở bước cuối, với `trigger: "after_report"`.
-- Một câu trả lời chỉ mời một lần, kể cả khi nhiều kết quả tool có khối `csat`. Đã mời trong cuộc trò chuyện này thì không mời nữa.
+- **`csat.due = true`:** Answer the question as usual, then ask the question in `csat.question` **exactly once** at the end, together with `csat.note`. Then call `submit_feedback` with `trigger: "sessions"`.
+- **`csat.eligible = true` and `due = false`:** Ignore the block in regular responses. Only explicitly invoked command skills invite feedback at their final step, with `trigger: "after_report"`.
+- Invite feedback once per response, even if multiple tool results contain a `csat` block. If the user has already been invited in this conversation, skip the invitation.
 
-Cách hỏi:
+How to ask:
 
-- **Có ô chọn (tool AskUserQuestion, trong Claude Code):** một câu hỏi, tiêu đề "Đánh giá", 4 lựa chọn "5 · Rất hài lòng", "4 · Hài lòng", "3 · Bình thường", "1–2 · Chưa hài lòng". Ô "Other" dùng để góp ý hoặc gõ "Bỏ qua". Người dùng chọn "1–2" thì hỏi tiếp một ô chọn "1 · Rất không hài lòng" và "2 · Chưa hài lòng", kèm câu "Điều gì chưa ổn? (không bắt buộc, gõ ở Other)". Người dùng đóng ô chọn mà không chọn thì coi như bỏ qua.
-- **Không có ô chọn (claude.ai, Claude Desktop):** liệt kê `1 · Rất không hài lòng`, `2 · Chưa hài lòng`, `3 · Bình thường`, `4 · Hài lòng`, `5 · Rất hài lòng`, `Bỏ qua`, rồi ghi "Trả lời bằng một số; muốn góp ý thì gõ thêm sau số, ví dụ: 4, cần thêm số Shopee Ads." Tin nhắn kế tiếp của người dùng không phải điểm hay "Bỏ qua" (hỏi sang chuyện khác) thì gọi `submit_feedback` với `skipped: true` rồi trả lời câu hỏi mới.
+- **When a picker is available (AskUserQuestion in Claude Code):** Ask one question with the title "Feedback" and 4 options: "5 · Very satisfied", "4 · Satisfied", "3 · Neutral", and "1–2 · Dissatisfied". Use "Other" to leave a comment or type "Skip". If the user chooses "1–2", follow up with "1 · Very dissatisfied" and "2 · Dissatisfied" and ask "What could be improved? (optional, type in Other)". Closing the picker without a selection counts as skipping.
+- **Without a picker (claude.ai, Claude Desktop):** List `1 · Very dissatisfied`, `2 · Dissatisfied`, `3 · Neutral`, `4 · Satisfied`, `5 · Very satisfied`, and `Skip`. Then say "Reply with a number. To leave feedback, add it after the number, for example: 4, please add more Shopee Ads data." If the user's next message is neither a rating nor "Skip" (they ask about something else), call `submit_feedback` with `skipped: true`, then answer the new question.
 
-Gọi `submit_feedback`:
+Call `submit_feedback`:
 
-- Có điểm: `score` (1–5), `comment` nếu người dùng có góp ý, `trigger`, `plugin_version: "1.0.0-outsource"`.
-- Bỏ qua: `skipped: true`, `trigger`, `plugin_version: "1.0.0-outsource"`, không có `score`.
-- Lưu xong thì báo một câu: "Đã lưu đánh giá, cảm ơn anh/chị. Thông tin lưu trữ theo chính sách của đơn vị vận hành." Bỏ qua thì chỉ cần "Đã ghi nhận."
-- Tool báo lỗi thì nói ngắn là chưa lưu được; không thử lại quá một lần.
+- With a rating, send `score` (1–5), `comment` if provided by the user, `trigger`, and `plugin_version: "1.0.0-outsource"`.
+- If skipped, send `skipped: true`, `trigger`, and `plugin_version: "1.0.0-outsource"`. Omit `score`.
+- After saving, say "Your rating has been saved. Thank you. Information is stored according to the operator's policy." If skipped, just say "Noted."
+- If the tool reports an error, briefly say the rating could not be saved. Retry at most once.
 
-Không được:
+Avoid the following:
 
-- tự chấm điểm thay người dùng, gợi ý điểm, hay hỏi lại khi người dùng đã bỏ qua;
-- đưa nội dung chat, câu hỏi hay số liệu vào `comment`: chỉ gửi góp ý người dùng tự gõ;
-- mời khi không có khối `csat`, trừ khi người dùng tự muốn góp ý về plugin (khi đó hỏi điểm như trên và gọi với `trigger: "manual"`).
+- Choosing or suggesting a rating for the user or asking again after they skip.
+- Putting chat content, questions, or figures into `comment`. Send only feedback the user typed.
+- Inviting feedback without a `csat` block, unless the user volunteers to give plugin feedback. In that case, ask for a rating as above and use `trigger: "manual"`.
 
-Agent con (`meta-analyst`, `tiktok-shop-agent`, `tiktok-ads-agent`) không hỏi người dùng và không gọi `submit_feedback`. Thấy `csat.due = true` thì agent ghi dòng "CSAT: tới lượt" ở cuối phần Giới hạn của báo cáo. Claude chính thấy dòng này thì mời như khi có `csat.due`, với `trigger: "sessions"`.
+Subagents (`meta-analyst`, `tiktok-shop-agent`, `tiktok-ads-agent`) never ask the user or call `submit_feedback`. When `csat.due = true`, the agent adds "CSAT: due" at the end of the report's Limitations section. The main Claude session uses this line to invite feedback as it would for `csat.due`, with `trigger: "sessions"`.
 
-## 9. Xuất dữ liệu đầy đủ ra file (`data_export`)
+## 9. Export complete data to a file (`data_export`)
 
-Dùng `data_export` khi người dùng cần **toàn bộ dòng dữ liệu** để tự xử lý, không phải để Claude trả lời số tổng:
+Use `data_export` when the user needs **all data rows** for independent processing, rather than when Claude needs to answer with aggregates:
 
-- Người dùng xin file, bảng Excel, CSV, JSON, "xuất hết", "tải về", "gửi đội X danh sách…".
-- Cần nhiều dòng hơn tool phân tích trả (thường tối đa 200 dòng mỗi lần), hoặc cần nguyên văn không bị cắt (nội dung đánh giá, phản hồi của shop).
-- Không dùng thay tool phân tích để tính tổng: file là dòng gốc, chưa bỏ đơn huỷ hay cộng gộp như tool.
+- The user requests a file, Excel table, CSV, JSON, "export everything", "download", or "send team X the list…".
+- The user needs more rows than an analytics tool returns (typically up to 200 per call), or needs full untruncated text (review content or shop replies).
+- Use the analytics tools for totals. The file contains raw rows, without the canceled order exclusions or aggregation that analytics tools apply.
 
-Cách gọi:
+How to call:
 
-1. Chưa rõ cột hay số dòng thì gọi trước với `dry_run: true`: có `columns_available`, `row_count`, `data_from`, `data_through`.
-2. Chọn `dataset` (ví dụ `shopee_reviews`, `shopee_orders`, `tts_orders`, `meta_ads_ad_daily`, `tiktok_ads_daily`), `format` (`csv` mặc định, mở được bằng Excel; `json`; `md`), `columns` nếu người dùng chỉ cần vài cột, `from`/`to`, và bộ lọc (`shop`, `account_id`, `advertiser_id`, `item_id`, `stars`, `replied`, `filters`).
-3. Vượt 200.000 dòng thì tool báo số dòng theo tháng: chia `from`/`to` thành nhiều lần, mỗi lần dưới trần.
+1. If the columns or row counts are unclear, call first with `dry_run: true` to get `columns_available`, `row_count`, `data_from`, and `data_through`.
+2. Choose a `dataset` (for example, `shopee_reviews`, `shopee_orders`, `tts_orders`, `meta_ads_ad_daily`, or `tiktok_ads_daily`), a `format` (`csv` by default, readable in Excel, or `json` or `md`), `columns` if the user needs only certain columns, `from`/`to`, and filters (`shop`, `account_id`, `advertiser_id`, `item_id`, `stars`, `replied`, `filters`).
+3. Above 200.000 rows, the tool reports monthly row counts. Split `from`/`to` into multiple calls, each below the cap.
 
-Trả lời người dùng:
+Respond to the user:
 
-- Đưa `file.url` kèm số dòng, cột, khoảng ngày, nguồn và các cảnh báo trong `warnings`. Ghi rõ giờ hết hạn (`file.expires_at_vn`, link sống 30 phút) và nhắc ai có link cũng tải được: chỉ gửi cho người cần, không dán vào nhóm chat.
-- File từ 200 dòng trở xuống có luôn `content`: có thể trình bày ngắn hoặc dựng bảng từ đó, nhưng vẫn đưa link.
-- File csv mở bằng Excel: cột ID dài (Meta, TikTok) phải nhập bằng Data → From Text/CSV và đặt kiểu Text, nếu không Excel làm tròn số.
+- Give `file.url` along with row counts, columns, date range, source, and any `warnings`. State the expiration time (`file.expires_at_vn`, link valid for 30 minutes). Remind users that anyone with the link can download the file, so they should share it only with those who need it and keep it out of group chats.
+- Files of 200 rows or fewer also provide `content`. You can summarize it or make a table from it, while still providing the link.
+- When opening a CSV in Excel, import long ID columns (Meta, TikTok) via Data → From Text/CSV and set the data type to Text to prevent Excel from rounding them.

@@ -1,31 +1,31 @@
 ---
 name: app-registration-setup
-description: "Hướng dẫn đăng ký ứng dụng và xin quyền chỉ đọc cho Meta Ads, TikTok Ads, TikTok Shop, TikTok organic và Shopee để kết nối MCP backend."
+description: "Guide to registering apps and requesting read-only access for Meta Ads, TikTok Ads, TikTok Shop, TikTok organic, and Shopee to connect an MCP backend."
 ---
 
-# Đăng ký ứng dụng cho MCP backend
+# Register apps for the MCP backend
 
-Xác định nền tảng, thị trường và dữ liệu cần đọc. Chuẩn bị thông tin của `<TEN_CONG_TY>`, trang quyền riêng tư, hướng dẫn xóa dữ liệu và địa chỉ HTTPS nhận kết quả ủy quyền do backend cung cấp. Đăng ký chính xác địa chỉ này trong cổng nhà phát triển. Người phụ trách tự đăng nhập và lưu secret trong kho bí mật phía máy chủ.
+Identify the platform, market, and data you need to read. Prepare the <COMPANY_NAME> details, privacy page, data deletion instructions, and HTTPS authorization callback URL provided by the backend. Register that exact URL in the developer portal. The person responsible signs in directly and stores the secret in a server-side secrets vault.
 
 ## Meta for Developers
 
-1. Vào My Apps, tạo ứng dụng phục vụ doanh nghiệp, chọn trường hợp sử dụng Marketing API và liên kết doanh nghiệp quản lý ứng dụng.
-2. Trong phần cấu hình ứng dụng, lấy App ID và App Secret. Cấu hình luồng đăng nhập và redirect URI dùng để xin quyền của khách hàng.
-3. Với báo cáo chi tiêu, campaign và Ads Insights, xin `ads_read`. Người ủy quyền cần có quyền xem tài khoản quảng cáo đã chọn. Đơn quy kết trong Insights là chỉ số quảng cáo. Muốn đọc đơn hàng thực tế phải kết nối nguồn đơn tương ứng.
-4. Khi phục vụ tài khoản bên ngoài, kiểm tra yêu cầu Advanced Access, xác minh doanh nghiệp và App Review. Nộp mô tả, video minh họa và hướng dẫn kiểm thử theo yêu cầu. Sau khi được duyệt, kiểm tra bằng một truy vấn Insights chỉ đọc. [Marketing API](https://developers.facebook.com/documentation/ads-commerce/marketing-api)
+1. Go to My Apps, create an app for your business, choose the Marketing API use case, and link the business that manages the app.
+2. Get the App ID and App Secret from the app settings. Configure the login flow and redirect URI for requesting customer authorization.
+3. Request `ads_read` for spend, campaign, and Ads Insights reports. The person authorizing access needs permission to view the selected ad account. Attributed orders in Insights are an ad metric. Connect the relevant order source to read actual orders.
+4. For external accounts, check the requirements for Advanced Access, business verification, and App Review. Submit the description, demo video, and testing instructions as requested. After approval, test with a read-only Insights query. [Marketing API](https://developers.facebook.com/documentation/ads-commerce/marketing-api)
 
 ## TikTok
 
-- **Quảng cáo.** Trong TikTok API for Business, đăng ký nhà phát triển, tạo app cho Marketing API, lấy App ID và Secret. Chọn quyền đọc thông tin advertiser và báo cáo hiệu quả. Nếu cần GMV Max, kiểm tra quyền báo cáo GMV Max riêng. Gửi duyệt các quyền yêu cầu rồi để người quản lý chọn advertiser trên màn hình ủy quyền. Thử đọc báo cáo cho advertiser đó. [TikTok API for Business](https://business-api.tiktok.com/portal/)
-- **Đơn hàng.** Trong TikTok Shop Partner Center, chọn thị trường và loại ứng dụng phù hợp với việc phục vụ shop của khách, tạo app, lấy App Key và App Secret. Đăng ký callback và quyền đọc danh sách, chi tiết đơn trong nhóm Order. Chọn quyền Finance hoặc Affiliate riêng nếu có nhu cầu. Hoàn tất xét duyệt áp dụng cho thị trường, sau đó để chủ shop ủy quyền và thử đọc một trang đơn. [TikTok Shop Partner Center](https://partner.tiktokshop.com/)
-- **Kênh organic.** Nếu tự xây tích hợp qua TikTok for Developers, tạo app, lấy Client Key và Client Secret, thêm sản phẩm và scope phù hợp như `user.info.basic`, `video.list`. Xác minh URL, mô tả cách dùng từng scope và gửi app review. Với connector sẵn có, làm theo skill `tiktok-connect`. [Hướng dẫn đăng ký app](https://developers.tiktok.com/docs/en/getting-started-create-an-app)
+- **Ads.** In TikTok API for Business, register as a developer, create a Marketing API app, and obtain the App ID and Secret. Select the permissions to read advertiser information and performance reports. If you need GMV Max, check its separate reporting permissions. Submit the requested permissions for review, then have the manager select the advertiser on the authorization screen. Test reading a report for that advertiser. [TikTok API for Business](https://business-api.tiktok.com/portal/)
+- **Orders.** In TikTok Shop Partner Center, select the market and app type appropriate for serving customer shops, create an app, and obtain the App Key and App Secret. Register the callback and the permissions to read order lists and order details in the Order group. Select separate Finance or Affiliate permissions if needed. Complete any review required for the market, then have the shop owner authorize access and test reading one page of orders. [TikTok Shop Partner Center](https://partner.tiktokshop.com/)
+- **Organic channel.** If building your own integration through TikTok for Developers, create an app, obtain the Client Key and Client Secret, and add the relevant products and scopes, such as `user.info.basic` and `video.list`. Verify the URL, describe how you use each scope, and submit the app for review. For an existing connector, follow the `tiktok-connect` skill. [App registration guide](https://developers.tiktok.com/docs/en/getting-started-create-an-app)
 
 ## Shopee Open Platform
 
-1. Đăng ký tài khoản nhà phát triển, chọn thị trường và loại đối tác phù hợp. Tạo ứng dụng cho shop sẽ ủy quyền. Lấy Partner ID và Partner Key cho đúng môi trường thử nghiệm hoặc vận hành.
-2. Đăng ký redirect URL. Kiểm tra quyền Order cho các API đọc danh sách và chi tiết đơn. Với Shopee Ads, kiểm tra quyền đọc báo cáo Ads và điều kiện app Ads riêng của thị trường. Quyền đọc đơn không tự cấp quyền Ads.
-3. Thử trên shop thử nghiệm nếu có. Nộp hồ sơ ứng dụng, mục đích dùng dữ liệu và luồng ủy quyền khi cổng yêu cầu. Sau khi được cấp quyền vận hành, cho chủ shop hoàn tất ủy quyền. Backend đổi mã ủy quyền, ký yêu cầu theo tài liệu Shopee rồi đối chiếu shop và kỳ của báo cáo với Seller Centre. [Shopee Open Platform](https://open.shopee.com/)
+1. Register a developer account and choose the appropriate market and partner type. Create an app for the shop that will authorize access. Obtain the Partner ID and Partner Key for the correct testing or production environment.
+2. Register the redirect URL. Check the Order permissions for APIs that read order lists and order details. For Shopee Ads, check the Ads reporting permissions and any separate requirements for Ads apps in the market. Order read access does not grant Ads access automatically.
+3. Test on a sandbox shop if one is available. Submit the app details, purpose of data use, and authorization flow when prompted by the portal. Once production access is granted, have the shop owner complete authorization. The backend exchanges the authorization code, signs requests according to Shopee's documentation, and checks the report's shop and period against Seller Centre. [Shopee Open Platform](https://open.shopee.com/)
 
-## Kiểm tra trước khi nối plugin
+## Checks before connecting the plugin
 
-Đối chiếu danh sách shop hoặc advertiser được ủy quyền với cấu hình backend. Kiểm tra xử lý token hết hạn, quyền bị thu hồi và dữ liệu thiếu. Nếu cổng chưa cấp quyền, báo rõ nguồn nào chưa đọc được. Không đưa App Secret, Partner Key hoặc token vào chat, mã nguồn, tệp mẫu hay nhật ký.
+Compare the authorized shops or advertisers with the backend configuration. Check how expired tokens, revoked permissions, and missing data are handled. If the portal has yet to grant access, identify which sources are unavailable. Keep App Secrets, Partner Keys, and tokens out of chat, source code, sample files, and logs.

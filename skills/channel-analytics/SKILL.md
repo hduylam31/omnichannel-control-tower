@@ -1,253 +1,254 @@
 ---
 name: "channel-analytics"
-description: "Quy trình phân tích chuyên sâu cho dữ liệu kênh bán và quảng cáo <TEN_CONG_TY> (TikTok Shop, Meta Ads, MCP omnichannel): lên kế hoạch phân tích, tìm nguyên nhân khi một chỉ số tăng giảm bất thường, đối chiếu khi hai nguồn lệch số, phân tích phễu, xu hướng và mùa vụ, định lượng tác động của một đề xuất, tổng hợp và xếp hạng nhận định, viết tóm tắt cho lãnh đạo, tự kiểm tra trước khi gửi. Dùng khi người dùng hỏi vì sao một số thay đổi, số nào đúng khi hai báo cáo khác nhau, nên dồn hay cắt ngân sách, cần báo cáo cho sếp, hoặc mọi câu hỏi phân tích cần nhiều bước."
+description: "An in-depth analysis workflow for <COMPANY_NAME> sales channel and advertising data (TikTok Shop, Meta Ads, omnichannel MCP). Plan analyses, investigate unusual metric changes, reconcile sources that disagree, analyze funnels, trends, and seasonality, quantify proposed actions, synthesize and rank findings, write executive summaries, and review work before sending. Use when users ask why figures changed, which of two reports is right, whether to shift or cut budgets, for a report for leadership, or for any multi-step analysis."
 ---
 
-# Phân tích kênh bán <TEN_CONG_TY>
+# <COMPANY_NAME> sales channel analytics
 
-Chuyển thể từ bộ `nimrodfisher/data-analytics-skills` (MIT): `analysis-planning`, `root-cause-investigation`, `metric-reconciliation`, `funnel-analysis`, `time-series-analysis`, `impact-quantification`, `insight-synthesis`, `executive-summary-generator`, `analysis-qa-checklist`. Phương pháp giữ nguyên, ví dụ và dữ liệu đổi sang tool và chỉ số của backend MCP.
+Adapted from `nimrodfisher/data-analytics-skills` (MIT): `analysis-planning`, `root-cause-investigation`, `metric-reconciliation`, `funnel-analysis`, `time-series-analysis`, `impact-quantification`, `insight-synthesis`, `executive-summary-generator`, and `analysis-qa-checklist`. The methods are retained, and examples and data use the MCP backend's tools and metrics.
 
-Dùng kèm:
-- `channel-data-rules`: quy tắc số;
-- `meta-ads-expert`: bẫy đo lường Meta;
-- `present-results`: trình bày kết quả;
-- `tiktok-shop-analyst`: đọc phát hiện TikTok Shop của `tts_insights`;
-- định nghĩa chỉ số ở `references/metrics.md` của skill `kpi-dashboards` (trong Claude Code: `${CLAUDE_PLUGIN_ROOT}/skills/kpi-dashboards/references/metrics.md`).
+Use with:
+- `channel-data-rules` for data rules.
+- `meta-ads-expert` for Meta measurement pitfalls.
+- `present-results` for presenting results.
+- `tiktok-shop-analyst` for interpreting `tts_insights` findings.
+- Metric definitions in `references/metrics.md` in `kpi-dashboards` (in Claude Code: `${CLAUDE_PLUGIN_ROOT}/skills/kpi-dashboards/references/metrics.md`).
 
-## Chọn quy trình
+## Choose a workflow
 
-| Câu hỏi | Quy trình |
+| Question | Workflow |
 |---|---|
-| "Vì sao X tăng/giảm?", "Tuần này có gì lạ?" | §2 Tìm nguyên nhân |
-| "Sao báo cáo A khác báo cáo B?", "Số nào đúng?" | §3 Đối chiếu chỉ số |
-| "Rơi ở bước nào?", "Vì sao click nhiều mà ít đơn?" | §4 Phễu |
-| "Xu hướng thế nào?", "Có phải do mùa sale?" | §5 Xu hướng và mùa vụ |
-| "Nếu dồn hoặc cắt ngân sách thì sao?", "Đáng làm không?" | §6 Định lượng tác động |
-| "Bản test nào thắng?", "Campaign Test 6 có tốt hơn không?" | §6 Đọc kết quả thử nghiệm |
-| "Tóm tắt cho sếp", "Báo cáo tháng" | §7 Tổng hợp nhận định, §8 Tóm tắt cho lãnh đạo |
+| "Why did X rise or fall?", "What was unusual this week?" | §2 Investigate drivers |
+| "Why does report A differ from report B?", "Which figure is correct?" | §3 Reconcile metrics |
+| "Where do users drop off?", "Why so many clicks and so few orders?" | §4 Funnel |
+| "What's the trend?", "Is it due to promotion season?" | §5 Trends and seasonality |
+| "What if we shift or cut budget?", "Is it worth doing?" | §6 Quantify impact |
+| "Which test won?", "Did Campaign Test 6 perform better?" | §6 Interpret test results |
+| "Summarize for leadership", "Monthly report" | §7 Synthesize findings, §8 Executive summary |
 
-Phân tích nào cũng bắt đầu bằng §1 và kết thúc bằng §9.
+Start every analysis with §1 and finish with §9.
 
-## 1. Lên kế hoạch (trước khi gọi tool)
+## 1. Plan before calling tools
 
-Viết ngắn cho chính mình (hoặc cho người dùng, nếu việc lớn):
-1. **Câu hỏi thật:** viết lại câu hỏi thành một quyết định. Ví dụ "ROAS giảm" thành "có nên giảm ngân sách nhóm X không".
-2. **Giả thuyết ban đầu** (2–4 cái) và dữ liệu nào sẽ xác nhận hoặc bác bỏ từng cái.
-3. **Phạm vi:** khoảng ngày (giờ VN), kỳ so sánh cùng độ dài, kênh, tài khoản hoặc campaign.
-4. **Tool sẽ gọi,** theo thứ tự. Luôn có `data_freshness` khi chạm các ngày gần đây. Với Meta, luôn có `meta_measurement_check`.
-5. **Dữ liệu chưa có** sẽ ảnh hưởng tới kết luận (xem cuối `metrics.md`).
+Write a short plan for yourself, or for the user if the work is substantial:
+1. **Underlying question.** Restate the question as a decision. For example, turn "ROAS fell" into "Should we cut group X's budget?"
+2. **Initial hypotheses** (2–4) and what data would confirm or rule out each one.
+3. **Scope.** Date range (Vietnam time), comparison period of equal length, channel, account, or campaign.
+4. **Tools to call**, in order. Always include `data_freshness` for recent dates and `meta_measurement_check` for Meta.
+5. **Unavailable data** that could affect the conclusions (see the end of `metrics.md`).
 
-Câu hỏi mơ hồ mà mỗi cách hiểu cho kết quả khác hẳn nhau thì hỏi lại người dùng một câu. Nếu không thì chọn cách hiểu hợp lý nhất và ghi rõ trong câu trả lời.
+If the question is ambiguous and the interpretations would produce substantially different results, ask one clarifying question. Otherwise choose the most reasonable interpretation and state it in the response.
 
-## 2. Tìm nguyên nhân khi một chỉ số thay đổi
+## 2. Investigate why a metric changed
 
-**TikTok Shop: gọi `tts_insights` trước.** Tool đã làm sẵn các bước 1–4 dưới đây: tách GMV Analytics thành lượt hiển thị, tỉ lệ click, tỉ lệ ra đơn, giá trị đơn (các phần cộng lại bằng tổng thay đổi), cơ cấu nguồn, sản phẩm và creator tăng giảm, ngày lệch so với cùng thứ 3 tuần trước. Số đã đối chiếu với truy vấn độc lập trên ClickHouse Dev. Không tự tính lại các phần này bằng `channel_overview` hay `top_products` hai kỳ. Chỉ gọi thêm tool chi tiết để đào sâu một phát hiện, hoặc khi cần `gmv_orders` (theo đơn), vì `tts_insights` dùng GMV Analytics. Cách đọc từng phát hiện: skill `tiktok-shop-analyst`.
+**For TikTok Shop, call `tts_insights` first.** The tool already performs steps 1–4 below. It decomposes Analytics GMV into impressions, click-through rate, order conversion rate, and order value (contributions add to the total change). It also reports source mix, product and creator gains and declines, and days that diverge from the same weekday over the past 3 weeks. Figures have been checked against an independent ClickHouse Dev query. Avoid recomputing these with two-period `channel_overview` or `top_products` calls. Call additional detail tools only to investigate a finding or get order-based `gmv_orders`, since `tts_insights` uses Analytics GMV. See `tiktok-shop-analyst` for interpreting each finding.
 
-1. **Xác nhận có thay đổi thật.** So với kỳ trước cùng độ dài, hoặc trung bình 28 ngày.
-   - Meta: `meta_trend` → `anomalies` (lệch ≥ 2,5 độ lệch chuẩn và ≥ 20%).
-   - TikTok Shop: `summary` của `tts_insights`; cần số theo đơn thì `channel_overview` với `compare_previous: true`.
-   - Lệch dưới khoảng ±1,5 độ lệch chuẩn hoặc dưới 10% thì ghi là **dao động bình thường** và dừng.
-   - Kiểm tra `data_freshness` trước: job đồng bộ đứng hay số ngày cuối chưa đủ thường là "nguyên nhân" giả.
-2. **Xác định thời điểm.** Xem chuỗi theo ngày. Nhảy bậc đột ngột thường do một sự kiện (sale, đổi ngân sách, bật hay tắt campaign). Trôi dần thường do thay đổi cấu trúc (bão hoà nội dung, CPM mùa vụ).
-3. **Tách chỉ số thành các thành phần** trước khi chia theo chiều:
+1. **Confirm that the change is real.** Compare with the previous period of equal length or the 28-day average.
+   - Meta: `meta_trend` → `anomalies` (deviation ≥ 2,5 standard deviations and ≥ 20%).
+   - TikTok Shop: `summary` from `tts_insights`. For order-based figures, use `channel_overview` with `compare_previous: true`.
+   - If deviation is under about ±1,5 standard deviations or under 10%, describe it as **normal variation** and stop.
+   - Check `data_freshness` first. Stalled sync jobs and incomplete final days often create apparent changes.
+2. **Identify when it happened.** Inspect the daily series. A sudden step often reflects an event (sale, budget change, campaign enabled or paused). Gradual drift often reflects a structural shift (creative saturation, seasonal CPM).
+3. **Decompose the metric** before breaking it down by dimension:
 
-   | Chỉ số | Tách thành |
+   | Metric | Components |
    |---|---|
-   | Chi tiêu Meta | lượt hiển thị × CPM / 1000 |
-   | Giá trị mua Meta | giá trị offline + website + trên Meta (nguồn nào đổi?) |
-   | ROAS chung | giá trị mua ÷ chi tiêu (tử hay mẫu đổi?) |
-   | Hội thoại Messenger | chi tiêu ÷ chi phí mỗi hội thoại |
-   | `gmv_orders` | số đơn × giá trị trung bình mỗi đơn |
-   | GMV Analytics | cộng theo nguồn: LIVE, video, thẻ sản phẩm, affiliate (chồng lấn: so từng nguồn, không cộng) |
+   | Meta spend | impressions × CPM / 1000 |
+   | Meta purchase value | offline + website + on-Meta value (which source changed?) |
+   | Overall ROAS | purchase value ÷ spend (did the numerator or denominator change?) |
+   | Messenger conversations | spend ÷ cost per conversation |
+   | `gmv_orders` | order count × average order value |
+   | Analytics GMV | reported by LIVE, video, product card, and affiliate source (overlapping sources: compare individually without adding them) |
 
-4. **Chia theo chiều, xếp theo đóng góp tuyệt đối.**
-   - Meta: tài khoản → campaign → mẫu quảng cáo, dùng `meta_ads_performance` hoặc `meta_measurement_check` với `compare_previous: true` rồi sắp theo chênh lệch tuyệt đối. Thêm `meta_audience` (tuổi, giới tính, vị trí) nếu cần.
-   - TikTok Shop: sản phẩm, nguồn, creator đã có trong `tts_insights` (`product_movers`, `source_mix`, `affiliate_creators`). Đào thêm: chuỗi theo ngày của nguồn (`tts_sales_mix`), phiên LIVE và video (`content_performance`).
-   - Với mỗi phần, tách: **hiệu ứng khối lượng** (phần đó to hay nhỏ đi), **hiệu ứng tỉ lệ** (hiệu quả trên mỗi đơn vị đổi), **hiệu ứng cơ cấu** (tỉ trọng đổi).
-5. **Kiểm từng giả thuyết** và ghi kết luận (đúng, sai, chưa đủ dữ liệu). Giả thuyết thường gặp ở <TEN_CONG_TY>:
-   - Đợt sale (9.9, 10.10, 11.11, 12.12, Black Friday, Tết), ngày lương (cuối và giữa tháng): CPM tăng, chi tiêu tăng, ROAS giảm dần khi dồn tiền.
-   - Đổi ngân sách, bật hoặc tắt campaign lớn.
-   - Đổi cửa sổ quy kết hoặc tỉ lệ khớp offline: ROAS chung nhảy mà ROAS website không đổi.
-   - Dữ liệu: job đồng bộ bỏ qua, ngày cuối chưa đủ, tài khoản múi giờ khác giờ VN, số mua 7 ngày cuối còn tăng.
-   - TikTok Shop: hết hàng sản phẩm chủ lực, đổi giá hoặc khuyến mãi, phiên LIVE bị huỷ, hoàn đơn tăng.
-   - Nhiễu theo thứ trong tuần: so cùng thứ của các tuần trước.
-6. **Kết luận:** nguyên nhân chính kèm **tỉ trọng đóng góp** (ví dụ "70% mức giảm đến từ campaign X"), bằng chứng, các giả thuyết đã loại, việc cần làm theo 3 tầng (ngay, trong tuần, dài hạn), mức tin cậy.
+4. **Break down by dimension and rank by absolute contribution.**
+   - Meta: account → campaign → ad. Use `meta_ads_performance` or `meta_measurement_check` with `compare_previous: true`, then sort by absolute change. Add `meta_audience` (age, gender, placement) if needed.
+   - TikTok Shop: `tts_insights` already covers products, sources, and creators (`product_movers`, `source_mix`, `affiliate_creators`). For more detail, use source-level daily series (`tts_sales_mix`) and LIVE sessions and videos (`content_performance`).
+   - For each part, separate the **volume effect** (size of the part), **rate effect** (performance per unit), and **mix effect** (change in share).
+5. **Test each hypothesis** and record the outcome (supported, ruled out, or insufficient data). Common hypotheses at <COMPANY_NAME>:
+   - Promotions (9.9, 10.10, 11.11, 12.12, Black Friday, Lunar New Year) or paydays (end and middle of month). CPM and spend rise, and ROAS tapers as spending increases.
+   - Budget changes or a major campaign being switched on or off.
+   - Changes in the attribution window or offline match rate. Overall ROAS jumps while website ROAS stays stable.
+   - Data issues. Sync job skipped, incomplete final day, accounts outside Vietnam time, or purchase counts still rising for the last 7 days.
+   - TikTok Shop. A flagship product went out of stock, pricing or promotions changed, a LIVE session was canceled, or order returns increased.
+   - Day-of-week variation. Compare with the same weekday in preceding weeks.
+6. **Conclude.** Give the main cause and its **share of the change** (e.g. "Campaign X contributed 70% of the decline"), evidence, ruled-out hypotheses, immediate, weekly, and long-term actions, and confidence.
 
-## 3. Đối chiếu khi hai nguồn lệch số
+## 3. Reconcile figures across sources
 
-1. **Chốt định nghĩa và phạm vi** của cả hai: tử số, mẫu số, bộ lọc, múi giờ, ngày tạo hay ngày chốt, khoảng ngày.
-2. **Lấy số cả hai bên** cho cùng một khoảng, tính chênh tuyệt đối và %.
-3. **So với ngưỡng chấp nhận:**
+1. **Confirm both definitions and scopes**: numerator, denominator, filters, time zone, creation or closing date, and date range.
+2. **Get figures from both sources** for the same period and calculate absolute and percentage differences.
+3. **Check the acceptable tolerance**:
 
-   | Loại | Chênh chấp nhận |
+   | Type | Acceptable difference |
    |---|---|
-   | Số tài chính đã chốt (quyết toán) | 0% |
-   | Số vận hành (đơn, GMV từ đơn) | < 0,5% |
-   | Số quảng cáo (cùng cấp, cùng cửa sổ) | < 1% |
-   | Giữa cấp tài khoản và cấp mẫu quảng cáo Meta | Có thể tới khoảng 10% |
+   | Finalized financial figures (settlement) | 0% |
+   | Operational figures (orders, order GMV) | < 0,5% |
+   | Ad figures (same level and window) | < 1% |
+   | Meta account level versus ad level | Up to about 10% |
 
-4. **Các cặp hay lệch ở <TEN_CONG_TY> và lý do thường gặp:**
+4. **Common discrepancies at <COMPANY_NAME> and their usual causes**:
 
-   | Cặp | Vì sao lệch |
+   | Pair | Reason for the difference |
    |---|---|
-   | `gmv_orders` và `gmv_analytics` | Định nghĩa khác (TikTok tính theo cách riêng), độ trễ Analytics, đơn huỷ hoặc hoàn |
-   | `gmv_orders` và doanh thu quyết toán | Ngày tạo đơn khác ngày chốt kỳ, hoàn, phí, điều chỉnh |
-   | Meta cấp tài khoản và cấp mẫu quảng cáo | Mẫu đã xoá, làm tròn, dòng không có lượt hiển thị |
-   | Meta và Ads Manager | Cửa sổ quy kết, múi giờ tài khoản, số 7 ngày cuối còn tăng |
-   | Số kênh và <HE_THONG_OMS> | Đối chiếu cùng phạm vi nếu có dữ liệu OMS. Ghi rõ khi thiếu nguồn |
+   | `gmv_orders` and `gmv_analytics` | Different definitions (TikTok applies its own calculation), Analytics lag, canceled or returned orders |
+   | `gmv_orders` and settled revenue | Order creation and settlement closing dates differ, plus refunds, fees, and adjustments |
+   | Meta account and ad levels | Deleted ads, rounding, rows without impressions |
+   | Meta and Ads Manager | Attribution windows, account time zones, and figures from the last 7 days still rising |
+   | Channel data and <OMS_SYSTEM> | Reconcile the same scope when OMS data is available. Disclose any missing source |
 
-5. **Kết luận:** nguyên nhân cụ thể, số nào dùng cho mục đích nào. Nếu là định nghĩa chưa thống nhất thì đề xuất ghi vào `metrics.md`.
+5. **Conclude.** Name the specific cause and which figure to use for each purpose. If the definition is not standardized, recommend documenting it in `metrics.md`.
 
-## 4. Phễu
+## 4. Funnel
 
-- **Meta website:** hiển thị → click link → xem trang → (thêm giỏ → thanh toán: chỉ tính khi Pixel có ghi) → mua website. Dùng `meta_funnel`. Không bịa các bước Pixel không ghi.
-- **Meta Messenger:** hội thoại → được trả lời → đơn tạo trong hội thoại → mua trên Meta. Dùng `cost_per_conversation` và `conversation_to_order_pct`.
-- **TikTok Shop:** hiển thị sản phẩm → click → đơn. Bước nào kéo thay đổi thì xem phát hiện `gmv_drivers` của `tts_insights`; theo sản phẩm thì `top_products` (`click_to_order_pct`, `sort_by: "low_conversion"`); theo ngày thì `tts_sales_mix`.
-- Xếp các điểm rơi theo **số lượng mất tuyệt đối × giá trị**, không chỉ theo tỉ lệ. So phễu giữa các nhóm (tài khoản, campaign, sản phẩm cùng ngành hàng) để tìm chỗ nhóm kém tách khỏi nhóm tốt.
+- **Meta website:** impressions → link clicks → page views → (add to cart → checkout, only if Pixel records them) → website purchases. Use `meta_funnel`. Avoid inventing steps Pixel does not track.
+- **Meta Messenger:** conversation → reply received → order created in conversation → on-Meta purchase. Use `cost_per_conversation` and `conversation_to_order_pct`.
+- **TikTok Shop:** product impressions → clicks → orders. Use the `gmv_drivers` finding in `tts_insights` to identify the driver. By product, use `top_products` (`click_to_order_pct`, `sort_by: "low_conversion"`). By day, use `tts_sales_mix`.
+- Rank drop-offs by **absolute volume lost × value** as well as rates. Compare funnels across accounts, campaigns, or products in the same category to see where underperformers diverge from stronger groups.
 
-## 5. Xu hướng và mùa vụ
+## 5. Trends and seasonality
 
-- Nhìn chuỗi theo ngày đủ dài: ít nhất 28 ngày, tốt nhất có kỳ sale tương ứng năm trước. Nếu thiếu lịch sử thì ghi rõ giới hạn so cùng kỳ.
-- **Thứ trong tuần:** so thứ Hai với thứ Hai. Dùng `granularity: "week"` để làm mượt.
-- **Sự kiện sale** làm méo trung bình: tách kỳ sale ra khi so hiệu quả nền.
-- **Bất thường** (`anomalies`): chỉ là dấu hiệu để kiểm tra. Đối chiếu với lịch sale và nhật ký thay đổi trước khi gọi là vấn đề.
-- **Không dự báo** khi chưa có ít nhất 2 chu kỳ mùa vụ. Nếu người dùng cần ước lượng thì đưa khoảng (thấp, cơ sở, cao) và ghi rõ giả định.
+- Review at least 28 days of daily figures, ideally with the comparable prior-year sale period. Disclose year-over-year comparison limits when history is missing.
+- **Day of week.** Compare Mondays with Mondays. Use `granularity: "week"` to smooth the series.
+- **Sales events** distort averages. Separate sale periods when comparing baseline performance.
+- **Anomalies** (`anomalies`) are signals to investigate. Cross-check the sale calendar and change logs before identifying a problem.
+- **Do not forecast** without at least 2 seasonal cycles. If the user needs an estimate, give low, base, and high cases and state your assumptions.
 
-## 6. Định lượng tác động của một đề xuất
+## 6. Quantify the impact of a recommendation
 
-1. **Loại tác động:** tăng doanh số, giảm chi phí, giảm rủi ro.
-2. **Đầu vào:** mức hiện tại, phạm vi bị ảnh hưởng, mức thay đổi kỳ vọng, khoảng thời gian, mức tin cậy của từng đầu vào.
-3. **Luôn đưa 3 mức** (thấp, cơ sở, cao), không đưa một con số. Ghi giả định nào nhạy nhất.
-4. **Ở <TEN_CONG_TY> cần nhớ:**
-   - **Hiệu quả giảm dần:** So thay đổi chi tiêu với thay đổi giá trị mua. Không nhân tuyến tính "tăng gấp đôi ngân sách thì gấp đôi đơn".
-   - Tính bằng **ROAS website và trên Meta**, không dùng ROAS chung (có thể gồm đơn offline khớp theo lượt xem).
-   - Chưa có biên lợi nhuận và tỉ lệ hoàn thì nói tác động tới **doanh số**, không nói **lợi nhuận**. Nếu người dùng cho biên thì tính thêm.
+1. **Impact type.** Higher sales, lower costs, or reduced risk.
+2. **Inputs.** Current level, affected scope, expected change, time horizon, and confidence in each input.
+3. **Always give 3 cases** (low, base, high) instead of one figure. State which assumption the result is most sensitive to.
+4. **For <COMPANY_NAME>:**
+   - **Diminishing returns.** Compare changes in spend with changes in purchase value. Avoid assuming that doubling budgets doubles orders.
+   - Use **website and on-Meta ROAS**. Overall ROAS can include offline view-through matches.
+   - Without profit margins and return rates, describe the impact on **sales** only. If the user supplies a margin, also calculate profit impact.
 
-### Đọc kết quả thử nghiệm
+### Interpret test results
 
-Ý từ skill `ads-test` của [claude-ads](https://github.com/AgriciDaniel/claude-ads) (MIT), viết lại cho dữ liệu kênh bán và quảng cáo.
+Adapted from `ads-test` in [claude-ads](https://github.com/AgriciDaniel/claude-ads) (MIT) for sales channel and ad data.
 
-- **Nhận diện thử nghiệm:** campaign Meta có "Test N" ở cuối tên, ví dụ `…landing.nữ. Test 6`. Lấy số bằng `meta_ads_performance` level `campaign` hoặc `ad`. Gom các bản test cùng SKU, cùng đích đến, cùng giới tính rồi mới so.
-- **Chỉ so khi cùng điều kiện:** chạy cùng khoảng ngày, cùng mục tiêu tối ưu, cùng cửa sổ quy kết (xem `meta_measurement_check`). Bản chạy tuần sale so với bản chạy tuần thường thì không so được.
-- **Chỉ số chính chốt trước:** với bán online là chi phí mỗi lượt mua website hoặc trên Meta; với nhận diện là chi phí mỗi ThruPlay. Không chọn chỉ số sau khi đã thấy bản nào đẹp hơn.
-- **Đủ mẫu mới kết luận:** mỗi bản cần khoảng từ 50 lượt chuyển đổi của chỉ số chính, và chạy đủ ít nhất 7 ngày để qua một vòng thứ trong tuần (tạm). Thiếu thì ghi "chưa đủ mẫu" và ước cần chạy thêm bao lâu với mức chi hiện tại.
-- **Không dừng sớm** chỉ vì vài ngày đầu một bản dẫn trước: chênh lệch đầu kỳ thường thu hẹp khi đủ mẫu.
-- **Bỏ 7 ngày cuối** khi so lượt mua, vì số mua còn tăng do quy kết.
-- Kết quả viết theo §6: chênh lệch có khoảng (thấp, cơ sở, cao), mức tin cậy, và việc tiếp theo (nhân bản thắng lên, chạy thêm, hay dừng cả hai).
-- Muốn đo tác động thật của quảng cáo tới đơn cửa hàng thì cần Conversion Lift của Meta hoặc thử nghiệm chia vùng. backend MCP chưa có dữ liệu này.
+- **Identify tests.** Meta campaigns ending in "Test N", such as `…landing.women. Test 6`, are tests. Get figures from `meta_ads_performance` at level `campaign` or `ad`. Group variants with the same SKU, destination, and gender before comparing.
+- **Match test conditions.** Use the same dates, optimization objective, and attribution window (see `meta_measurement_check`). A test in a sale week cannot be compared with one in a regular week.
+- **Define the primary metric in advance.** For online sales, use cost per website or on-Meta purchase. For awareness, use cost per ThruPlay. Avoid selecting a metric after seeing which variant looks better.
+- **Wait for a sufficient sample.** Each variant needs about 50 conversions on the primary metric and at least 7 days to cover a full weekly cycle (provisional). If the sample is insufficient, say so and estimate how much longer to run at the current spend.
+- **Avoid stopping early** because one variant leads for the first few days. Early gaps often narrow as the sample grows.
+- **Exclude the last 7 days** for purchase comparisons because attribution can still add purchases.
+- Report results using §6 with an impact range (low, base, high), confidence, and the next action (scale the winner, run longer, or stop both).
+- To measure the causal impact of ads on in-store orders, use Meta Conversion Lift or a geo-split experiment. The MCP backend does not have this data yet.
 
-## 7. Tổng hợp và xếp hạng nhận định
+## 7. Synthesize and rank findings
 
-1. Liệt kê mọi phát hiện dưới dạng câu sự thật, chưa diễn giải.
-2. Biến mỗi phát hiện thành nhận định: **Có ý nghĩa gì** (với kinh doanh) → **Vì sao** (giải thích có căn cứ nhất) → **Nên làm gì** (việc cụ thể).
-3. Gắn **độ lớn bằng số** (VNĐ, đơn, % chi tiêu). Không có số thì mới chỉ là quan sát.
-4. Chấm từ 1 đến 3 theo **tác động × mức tin cậy × khả năng hành động**. Dẫn đầu bằng nhận định cao cả ba. Tác động lớn mà tin cậy thấp thì đưa vào mục "cần kiểm chứng".
-5. Hai phát hiện mâu thuẫn thì nói rõ, kèm dữ liệu nào sẽ phân xử.
-6. **Chỉ giữ 3–5 nhận định** cho người đọc.
+1. List each finding as a factual statement without interpretation.
+2. Turn each finding into an insight: **What it means** for the business → **Why** it happened (the best-supported explanation) → **What to do** (a specific action).
+3. **Quantify its size** (VND, orders, percentage of spend). Unquantified findings are observations.
+4. Score from 1 to 3 on **impact × confidence × actionability**. Lead with findings high in all three. Place high-impact, low-confidence findings under "Needs validation".
+5. If findings conflict, say so and identify the data that would resolve the conflict.
+6. **Keep only 3–5 findings** for the reader.
 
-## 8. Tóm tắt cho lãnh đạo
+## 8. Executive summary
 
-- **Kết luận trước** (nguyên tắc kim tự tháp): mỗi đoạn mở bằng kết luận có số, rồi mới tới bằng chứng.
-- **Bối cảnh:** một đoạn, gồm vì sao làm phân tích này và vì sao lúc này.
-- **3–5 nhận định,** mỗi cái có tác động bằng số và mức tin cậy.
-- **Đề xuất cụ thể:** làm gì, ai làm, kết quả mong đợi, khi nào. "Tối ưu quảng cáo" không phải đề xuất.
-- **Khối quyết định:** lãnh đạo cần duyệt gì, nguồn lực, kết quả kỳ vọng, hạn.
-- Không dùng thuật ngữ khi không cần ("view-through" thì viết "tính cả người chỉ xem quảng cáo"). Không dùng từ rào đón mơ hồ.
-- Muốn dạng trực quan thì dùng dashboard 6.1 của `kpi-dashboards`.
+- **Lead with the conclusion** (pyramid principle). Open each paragraph with a conclusion and a figure, then provide evidence.
+- **Context.** Use one paragraph to explain why the analysis was done and why now.
+- **3–5 findings**, each with quantified impact and confidence.
+- **Specific recommendations.** State what to do, who should do it, the expected outcome, and when. "Optimize ads" is too vague.
+- **Decision block.** State what leadership needs to approve, required resources, expected results, and deadline.
+- Avoid unnecessary jargon (for "view-through", say "includes people who only saw the ad") and vague hedging.
+- For a visual format, use dashboard 6.1 of `kpi-dashboards`.
 
-## 9. Tự kiểm tra trước khi gửi
+## 9. Review before sending
 
-- [ ] Trả lời đúng câu hỏi (và đúng quyết định) ở §1.
-- [ ] Khoảng ngày, kỳ so sánh cùng độ dài, múi giờ, ngày mới nhất có số đều đã nêu.
-- [ ] Không gọi số nào là "GMV" trơn. Số Pixel không gọi là doanh thu. Không cộng doanh thu sàn vào doanh thu <TEN_CONG_TY>.
-- [ ] ROAS Meta có tách nguồn và có mức tin cậy.
-- [ ] Các con số khớp nhau: tổng bằng tổng các phần (trừ GMV theo nguồn, vốn chồng lấn), % tính lại đúng.
-- [ ] Mỗi kết luận có bằng chứng. Giả thuyết đã loại có ghi lý do.
-- [ ] Giả định được ghi rõ. Số tác động có khoảng (thấp, cơ sở, cao).
-- [ ] Đề xuất cụ thể, làm được.
-- [ ] Có các `warnings` của tool và nguồn. Nêu dữ liệu chưa có ảnh hưởng tới kết luận ra sao.
-- [ ] Cách viết số: `1.234.567 VNĐ`, `3,2%`, DD/MM/YYYY.
+- [ ] The answer addresses the question and decision in §1.
+- [ ] It states the date range, comparison period of equal length, time zone, and latest date with data.
+- [ ] Each GMV metric is qualified. Pixel figures are kept separate from revenue, and marketplace revenue is kept separate from <COMPANY_NAME> revenue.
+- [ ] Meta ROAS includes source breakdown and confidence.
+- [ ] Figures reconcile. Totals equal their components except for overlapping GMV sources, and recalculated percentages are correct.
+- [ ] Conclusions have evidence, and ruled-out hypotheses have reasons.
+- [ ] Assumptions are explicit. Impact estimates include low, base, and high cases.
+- [ ] Recommendations are specific and actionable.
+- [ ] Sources and tool `warnings` are included, along with how unavailable data affects conclusions.
+- [ ] Formatting follows `1.234.567 VND`, `3,2%`, DD/MM/YYYY.
 
-## Script phụ trợ (tuỳ chọn)
+## Optional supporting scripts
 
-Nếu máy có cài các skill gốc của `nimrodfisher/data-analytics-skills` (trong `~/.claude/skills`) cùng pandas và numpy, có thể xuất `rows` của tool ra CSV rồi dùng script của chúng: `time-series-analysis/scripts/ts_analyzer.py` (tách xu hướng, mùa vụ, dự báo), `root-cause-investigation/scripts/drilldown_analyzer.py` (xếp hạng đóng góp), `impact-quantification/scripts/confidence_interval.py` (khoảng tin cậy). Không bắt buộc: các bước trên làm được bằng tool MCP và tính toán trực tiếp.
+If the original `nimrodfisher/data-analytics-skills` skills are installed locally (in `~/.claude/skills`) along with pandas and numpy, you can export tool `rows` to CSV and use their scripts: `time-series-analysis/scripts/ts_analyzer.py` (trend, seasonality, forecasting), `root-cause-investigation/scripts/drilldown_analyzer.py` (rank contributions), and `impact-quantification/scripts/confidence_interval.py` (confidence intervals). The MCP tools and direct calculations are sufficient to perform the steps above.
 
-## Nền tảng học thuật
+## Academic foundations
 
-### Phân bổ theo hành trình (attribution models) — Eva Anderl và cộng sự (2016), Lloyd S. Shapley (1953)
+### Customer journey attribution models — Eva Anderl et al. (2016), Lloyd S. Shapley (1953)
 
-Quy tắc lượt nhấp chia công theo vị trí. Markov xét xác suất mua khi bỏ một kênh khỏi mô hình hành trình, còn Shapley lấy trung bình đóng góp biên của kênh qua các thứ tự gia nhập.
-So ROAS của cùng tập đơn đã khử trùng dưới lượt nhấp đầu, lượt nhấp cuối, tuyến tính và giảm dần theo thời gian. Nếu thứ hạng kênh đổi, nêu rõ quy tắc trong nhận định.
-Thiếu điểm chạm làm kết quả phụ thuộc giả định. Để kết luận về đơn tăng thêm cần đối chứng.
+Click-based rules allocate credit by position. Markov models assess purchase probability when a channel is removed from the journey model. Shapley averages the channel's marginal contributions across the orders in which channels can enter.
+Compare ROAS on the same deduplicated orders under first-click, last-click, linear, and time-decay rules. If channel ranks change, name the rule in the finding.
+Missing touchpoints make the result assumption-dependent. Assessing incremental orders requires a control.
 
-### Mô hình hỗn hợp marketing (marketing mix modeling, MMM) — Jin và cộng sự (2017)
+### Marketing mix modeling (MMM) — Jin et al. (2017)
 
-Hồi quy theo vùng và tuần có thể mô hình hoá tác động kéo dài (adstock) và phản hồi thay đổi theo mức chi.
-Ở bước định lượng tác động, dùng doanh thu thuần đã khử trùng và chi từng kênh, kiểm soát giá, khuyến mãi, hết hàng. Nếu tách GMV Max, loại phần chi này khỏi tổng TikTok.
-Nếu chi các kênh luôn biến động cùng tỷ lệ, chỉ báo hiệu quả gộp và khoảng bất định.
+Regression by region and week can model carryover (adstock) and changes in response with spend.
+When quantifying impact, use deduplicated net revenue and channel spend, controlling for price, promotions, and stockouts. When modeling GMV Max separately, exclude its spend from the TikTok total.
+If channel spend always changes proportionally, give only aggregate effects and an uncertainty range.
 
-### Đường cong phản hồi quảng cáo (advertising response function) — Julian L. Simon và Johan Arndt (1980)
+### Advertising response function — Julian L. Simon and Johan Arndt (1980)
 
-Trên đường lõm, lợi ích của mỗi đồng chi thêm giảm dần. Trên đường chữ S, lợi ích biên có thể tăng trước điểm uốn.
-Khi đề xuất chuyển ngân sách, so lãi đóng góp của khoản chi kế tiếp ở Meta và TikTok sau cùng một độ trễ.
-Điểm uốn ngoài miền chi quan sát **cần kiểm tra lại** bằng thử nghiệm nhiều mức chi với cùng thời gian theo dõi.
+On a concave curve, the benefit of each additional unit of spend falls. On an S-shaped curve, the marginal benefit can rise before the inflection point.
+When recommending a budget shift, compare incremental contribution profit for Meta and TikTok after allowing the same lag.
+**Needs verification** — test for inflection points outside the observed spend range at multiple spend levels with equal observation windows.
 
-### Giá trị vòng đời khách hàng (customer lifetime value, CLV) — Sunil Gupta và Donald R. Lehmann (2003) và Fader, Hardie & Lee (2005a, 2005b)
+### Customer lifetime value (CLV) — Sunil Gupta and Donald R. Lehmann (2003) and Fader, Hardie & Lee (2005a, 2005b)
 
-CLV quy dòng lãi đóng góp kỳ vọng về hiện tại. BG/NBD ước lượng số lần mua lại, còn Gamma-Gamma ước lượng giá trị mỗi giao dịch.
-So CLV:CAC giữa sàn và kênh sở hữu sau phí và hoàn trả. Dùng lãi đơn đầu cộng lãi mua lại đã chiết khấu để đặt CPA trần cho một khách mới tăng thêm theo kỳ hoàn vốn.
-Khi lịch sử mua lại ngắn hoặc thiếu định danh xuyên kênh, báo khoảng ước lượng theo nhóm khách cùng kỳ mua đầu.
+CLV discounts expected contribution profit to the present. BG/NBD estimates the number of repeat purchases, while Gamma-Gamma estimates the value per transaction.
+Compare CLV:CAC between marketplaces and owned channels after fees and returns. Use first-order profit plus discounted repeat-purchase profit to set a CPA ceiling for an incremental new customer by payback period.
+When repeat-purchase history is short or cross-channel identifiers are missing, report an estimate range by first-purchase cohort.
 
-### Khuếch tán đổi mới (diffusion of innovations) — Everett M. Rogers (1962), Aral và Walker (2011)
+### Diffusion of innovations — Everett M. Rogers (1962), Aral and Walker (2011)
 
-Sự chấp nhận lan qua quan hệ xã hội theo thời gian. Hệ số lan truyền (K-factor) là quy ước đo vòng giới thiệu trong thực hành.
-Với cùng kỳ mua đầu, tách nhóm đến từ Meta và TikTok. Theo mã giới thiệu, đếm người mua mới duy nhất ở thế hệ sau trên mỗi người mua thế hệ trước.
-Tính cả người không mời ai trong nhóm ban đầu. Chỉ có lượt xem và GMV thì chưa đủ dữ liệu đo K theo người mua.
+Adoption spreads through social relationships over time. In practice, the viral coefficient (K-factor) measures the referral loop.
+Within the same first-purchase period, separate customers acquired through Meta and TikTok. Use referral codes to count unique new purchasers in the next generation per purchaser in the previous generation.
+Include people who referred no one in the original group. Views and GMV alone cannot measure buyer-level K.
 
-### Phân nhóm khách hàng (recency, frequency, monetary value — RFM) — Arthur M. Hughes (1994), Fader, Hardie & Lee (2005)
+### Customer segmentation (recency, frequency, monetary value — RFM) — Arthur M. Hughes (1994), Fader, Hardie & Lee (2005)
 
-Thời gian từ lần mua cuối, tần suất mua và giá trị giao dịch mô tả các mặt khác nhau của lịch sử mua.
-Chỉ ghép RFM giữa Shop, web và POS khi có định danh khớp đáng tin cậy. Nếu thiếu, ghi phạm vi từng kênh trước khi so nhóm khách mua lại.
-Nguồn direct mail trước 1994 và chính sách che định danh hiện hành của Shopee Open Platform **cần kiểm tra lại**.
+Time since last purchase, purchase frequency, and transaction value describe different aspects of purchase history.
+Combine RFM across Shop, web, and POS only when identifiers can be matched reliably. If they cannot, state each channel's scope before comparing repeat-purchase groups.
+**Needs verification** — pre-1994 direct mail sources and Shopee Open Platform's current identity masking policy.
 
-### Xung đột kênh (channel conflict) — Louis W. Stern & Adel I. El-Ansary (1977)
+### Channel conflict — Louis W. Stern & Adel I. El-Ansary (1977)
 
-Khi nhiều kênh cùng phục vụ một nhóm khách nhưng theo đuổi mục tiêu giá khác nhau, doanh số có thể chuyển từ kênh này sang kênh khác.
-Đối chiếu cùng SKU theo giá khách thực trả sau voucher và phí vận chuyển. Khi đơn sàn tăng, xem cả đơn web, cửa hàng và lãi toàn kênh.
-Biến động ngược chiều giữa hai kênh chỉ gợi ý dịch chuyển nhu cầu, chưa xác định được khách nào đã chuyển.
+When multiple channels serve the same customers but pursue different pricing objectives, sales can shift from one channel to another.
+Compare the same SKU by the price customers actually paid after vouchers and shipping. If marketplace orders grow, also examine web orders, in-store orders, and total cross-channel profit.
+Opposing trends suggest demand may be shifting and cannot identify which customers switched.
 
-### Phễu marketing (AIDA) — Elias St. Elmo Lewis (1898), C.P. Russell (1921), Edward K. Strong Jr. (1925)
+### Marketing funnel (AIDA) — Elias St. Elmo Lewis (1898), C.P. Russell (1921), Edward K. Strong Jr. (1925)
 
-Chuỗi chú ý, quan tâm, mong muốn và hành động giúp đặt câu hỏi về từng bước mua. Sự kiện quan sát được chỉ đại diện gián tiếp cho các trạng thái này.
-Ở bước phân tích phễu, xác định mẫu số cho từng tỷ lệ từ hiển thị đến đơn hoàn tất. Nếu không nối được người xem Meta với người mua trên sàn, báo hai đoạn phễu riêng.
-Chi tiết số báo gốc của Russell trên *Printers’ Ink* năm 1921 **cần kiểm tra lại**.
+Attention, interest, desire, and action help frame questions about each purchase step. Observed events are only indirect proxies for these states.
+In funnel analysis, define the denominator for each rate from impressions to completed orders. If Meta viewers cannot be linked to marketplace buyers, report the two funnel segments separately.
+Publication information for Russell's original 1921 issue of *Printers’ Ink* **needs verification**.
 
-### Hiệu ứng mạng và truyền miệng (network effects, word of mouth) — Katz & Shapiro (1985), Bass (1969), Chevalier & Mayzlin (2006)
+### Network effects and word of mouth — Katz & Shapiro (1985), Bass (1969), Chevalier & Mayzlin (2006)
 
-Giá trị mạng có thể tăng theo số người tham gia. Hành vi bắt chước và đánh giá của người mua là hai cơ chế có thể ảnh hưởng nhu cầu.
-Sau chiến dịch KOC, đối chiếu tìm kiếm tên thương hiệu trên sàn với kỳ nền và lịch sale. Mức tăng đồng thời là dấu hiệu lan toả cần xác minh.
-Nguồn học thuật gốc cho công thức hệ số lan truyền K = số lời mời bình quân × tỷ lệ chuyển đổi trong tiếp thị số **cần kiểm tra lại**.
+Network value can grow as participation rises. Imitation and buyer reviews are two mechanisms that can affect demand.
+After a KOC campaign, compare branded marketplace searches with the baseline and sale calendar. A concurrent increase suggests a possible spillover that should be confirmed.
+The original academic source for the digital marketing viral coefficient formula K = average invitations × conversion rate **needs verification**.
 
-### Lý thuyết danh mục (portfolio theory) — Markowitz (1952), Cardozo & Smith (1983), Dorfman & Steiner (1954)
+### Portfolio theory — Markowitz (1952), Cardozo & Smith (1983), Dorfman & Steiner (1954)
 
-Rủi ro danh mục phụ thuộc cả hiệp phương sai giữa các thành phần. Độ nhạy của cầu với quảng cáo và giá giúp xem xét tổng mức chi.
-So các phương án chuyển chi giữa Shopee Ads, Meta và TikTok theo lợi ích biên, biến động lãi và mức các kênh cùng tăng giảm. Tách tuần sale khi đánh giá rủi ro.
-Ứng dụng cho kênh quảng cáo số là phép mở rộng. Nguồn chuyên biệt cho công thức tối ưu kênh số **cần kiểm tra lại**.
+Portfolio risk depends in part on the covariance between components. The sensitivity of demand to advertising and prices helps assess total spend.
+Compare shifts in spending across Shopee Ads, Meta, and TikTok using marginal benefits, profit volatility, and how much channels rise or fall together. Treat sale weeks separately when assessing risk.
+Applying this to digital ad channels is an extension of the theory. **Needs verification** — specialized sources for formulas to optimize digital channels.
 
-Chi tiết và giới hạn áp dụng: [docs/research/bao-cao-meta-tiktok.md](../../docs/research/bao-cao-meta-tiktok.md) · [docs/research/bao-cao-shopee-omnichannel.md](../../docs/research/bao-cao-shopee-omnichannel.md)
+Details and limitations: [docs/research/meta-tiktok-research.md](../../docs/research/meta-tiktok-research.md) · [docs/research/shopee-omnichannel-research.md](../../docs/research/shopee-omnichannel-research.md)
 
-## Framework vận hành nội dung
+## Content operations frameworks
 
-Các khung dưới đây là phương pháp vận hành thực chiến, không phải nghiên cứu học thuật công bố, và được dùng song song với mục “Nền tảng học thuật” phía trên.
+These frameworks come from operational practice and are used alongside “Academic foundations” above. They are not published academic research.
 
-### Đo lường nội dung theo 3 tầng (Media/Brand/Business)
+### Measure content at 3 levels (Media/Brand/Business)
 
-| Tầng | Câu hỏi | Chỉ số |
+
+| Level | Question | Metrics |
 |---|---|---|
-| Media | Câu mở và hình đầu có thu hút đúng tệp không? | Lượt xem, lượt xem 3 giây, tỷ lệ giữ chân, thời gian xem, lượt chia sẻ, lượt theo dõi mới |
-| Brand | Người xem có nhớ và tin kênh không? | Bình luận có chất lượng, nhớ tên kênh, câu hỏi chủ động, lượt quay lại, lượt tìm kiếm tên thương hiệu |
-| Business | Nội dung mang lại kết quả kinh doanh nào? | Click link/giỏ, đơn, tỷ lệ chuyển đổi, hoa hồng theo cụm nội dung, CPA |
+| Media | Do the hook and opening visual attract the right audience? | Views, 3-second views, retention, watch time, shares, new followers |
+| Brand | Do viewers remember and trust the channel? | Meaningful comments, channel name recall, unsolicited questions, returning viewers, branded searches |
+| Business | What business results does the content drive? | Link/cart clicks, orders, conversion rate, commission by content cluster, CPA |
 
-Đặt tên theo mẫu `ngày - kênh - mã sản phẩm - tuyến (A1..A5) - nhóm hook` để lọc theo cụm. Chỉ chạy quảng cáo cho nội dung đã đạt kết quả tốt khi phân phối tự nhiên. Đặt ngưỡng chi phí rõ ràng so với mức trung bình để quyết định tắt, giữ nguyên hay tăng ngân sách. Mỗi lần tắt chiến dịch, ghi một dòng nêu lý do tắt, điều học được và lần sau sẽ làm khác gì.
+Use the naming convention `date - channel - product code - track (A1..A5) - hook group` to filter by cluster. Advertise only content that has performed well organically. Set explicit cost thresholds relative to the average to decide whether to pause, maintain, or raise budgets. Each time a campaign is paused, log one line with the reason, what was learned, and what will change next time.
 
-Khi phân tích xuyên kênh, nhóm các chỉ số cùng tầng và nối kết quả tiếp cận với click, đơn hoặc hoa hồng của từng cụm nội dung.
+For cross-channel analyses, group metrics at the same level and connect reach to clicks, orders, or commissions for each content cluster.
