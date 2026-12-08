@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/brand/readme-banner.svg" alt="Omnichannel Control Tower" width="100%"></p>
 
-# Omnichannel Control Tower
+# <img src="logo.png" alt="W4" width="44" align="absmiddle"> Omnichannel Control Tower
 
 ![License thương mại](https://img.shields.io/badge/license-commercial-2466DB) ![Phiên bản 1.0.0-outsource](https://img.shields.io/badge/version-1.0.0--outsource-193D77) ![16 skill](https://img.shields.io/badge/skill-16-2466DB) ![3 agent](https://img.shields.io/badge/agent-3-193D77)
 
