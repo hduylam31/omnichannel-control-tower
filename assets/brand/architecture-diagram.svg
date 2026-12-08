@@ -1,42 +1,172 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400" role="img" aria-labelledby="arch-title arch-desc" font-family="Arial, Helvetica, sans-serif">
-  <title id="arch-title">Kiến trúc Omnichannel Control Tower</title>
-  <desc id="arch-desc">Luồng dữ liệu từ các kênh bán và quảng cáo qua MCP backend và Omnichannel Control Tower tới các đầu ra.</desc>
-  <rect width="1200" height="400" fill="#FFFFFF"/>
-  <text x="24" y="44" font-size="24" font-weight="700" fill="#0C1932">Luồng dữ liệu liên kênh</text>
-  <text x="24" y="68" font-size="12" fill="#5B6B85">Đọc từ trái sang phải: nguồn dữ liệu, MCP backend, plugin, đầu ra</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 880" width="1280" height="880" role="img" aria-labelledby="arch-title arch-desc">
+<title id="arch-title">Omnichannel Control Tower architecture</title>
+<desc id="arch-desc">Four data sources (Meta Ads, TikTok Ads, TikTok Shop, Shopee) are pulled read-only by the connectors of a self-hosted MCP backend. The omnichannel MCP server exposes tools to the plugin. Inside the plugin, the user triggers a channel analysis skill; the skill delegates to 3 agents and the agents follow the skill; the skill follows the core skills, calls MCP tools, receives the data and presents it via present-results. present-results runs scripts/dashboard.mjs to write an HTML dashboard, or builds a chart artifact for the answer.</desc>
+<style>
+text{font-family:Arial,Helvetica,sans-serif}
+.eb{font-size:12px;font-weight:700;fill:#5B6B85;letter-spacing:1.6px}
+.h{font-size:20px;font-weight:700;fill:#0C1932}
+.rl{font-size:12px;font-weight:700;fill:#5B6B85;letter-spacing:1.6px}
+.t{font-size:14px;font-weight:700;fill:#0C1932;text-anchor:middle}
+.s{font-size:12px;fill:#5B6B85;text-anchor:middle}
+.tf,.sf{fill:#FFFFFF}
+.tag{font-size:12px;font-weight:700;fill:#5B6B85;letter-spacing:0.8px;text-anchor:middle}
+.tagE{fill:#2466DB}
+.lb{font-size:12px;font-weight:700;fill:#0C1932;letter-spacing:0.4px}
+.r{font-weight:400;letter-spacing:0}
+.m{text-anchor:middle}
+.n{font-size:12px;font-style:italic;fill:#5B6B85}
+.lg{font-size:12px;fill:#5B6B85}
+.rg{fill:#F5FAFF;stroke:#C9D8EE;stroke-width:1}
+.nd{fill:#FFFFFF;stroke:#0C1932;stroke-width:1}
+.ndf{fill:#2466DB;stroke:#2466DB;stroke-width:1}
+.nde{fill:#FFFFFF;stroke:#2466DB;stroke-width:2}
+.ndd{fill:#FFFFFF;stroke:#5B6B85;stroke-width:1;stroke-dasharray:6 4}
+.tg{fill:none;stroke:#5B6B85;stroke-width:1}
+.tgE{stroke:#2466DB}
+.e{fill:none;stroke:#5B6B85;stroke-width:1.5}
+.ed{stroke-dasharray:6 4}
+</style>
+<defs>
+<marker id="arch-a" viewBox="0 0 10 8" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 4L0 8Z" fill="#5B6B85"/></marker>
+</defs>
+<rect width="1280" height="880" fill="#FFFFFF"/>
 
-  <rect x="24" y="96" width="236" height="240" rx="8" fill="#F5FAFF" stroke="#C9D8EE" stroke-width="1"/>
-  <text x="44" y="132" font-size="16" font-weight="700" fill="#0C1932">1 · Nguồn dữ liệu</text>
-  <text x="44" y="172" font-size="16" fill="#0C1932">Meta Ads</text>
-  <text x="44" y="204" font-size="16" fill="#0C1932">TikTok Ads</text>
-  <text x="44" y="236" font-size="16" fill="#0C1932">TikTok Shop</text>
-  <text x="44" y="268" font-size="16" fill="#0C1932">Shopee</text>
-  <text x="44" y="312" font-size="12" fill="#5B6B85">Kênh bán và quảng cáo</text>
+<text x="40" y="44" class="eb">ARCHITECTURE · OMNICHANNEL CONTROL TOWER</text>
+<text x="40" y="76" class="h">How data flows from sales channels to reports</text>
 
-  <rect x="324" y="96" width="232" height="240" rx="8" fill="#F5FAFF" stroke="#C9D8EE" stroke-width="1"/>
-  <text x="344" y="132" font-size="16" font-weight="700" fill="#0C1932">2 · MCP backend</text>
-  <text x="344" y="172" font-size="16" fill="#0C1932">Endpoint HTTPS /mcp</text>
-  <text x="344" y="272" font-size="12" fill="#5B6B85">tự triển khai hoặc do đơn vị</text>
-  <text x="344" y="292" font-size="12" fill="#5B6B85">tích hợp cung cấp</text>
+<!-- Zones -->
+<rect x="40" y="112" width="208" height="504" rx="12" class="rg"/>
+<text x="64" y="136" class="rl">DATA SOURCES</text>
+<rect x="368" y="112" width="224" height="504" rx="12" class="rg"/>
+<text x="392" y="136" class="rl">MCP BACKEND</text>
+<rect x="720" y="112" width="520" height="504" rx="12" class="rg"/>
+<text x="744" y="136" class="rl">PLUGIN</text>
+<rect x="720" y="664" width="520" height="144" rx="12" class="rg"/>
+<text x="744" y="688" class="rl">OUTPUT</text>
 
-  <rect x="620" y="96" width="300" height="240" rx="8" fill="#2466DB" stroke="#2466DB" stroke-width="1"/>
-  <text x="640" y="132" font-size="16" font-weight="700" fill="#FFFFFF">3 · Omnichannel Control Tower</text>
-  <text x="640" y="180" font-size="20" font-weight="700" fill="#FFFFFF">16 skill</text>
-  <text x="640" y="220" font-size="20" font-weight="700" fill="#FFFFFF">3 agent</text>
-  <text x="640" y="260" font-size="20" font-weight="700" fill="#FFFFFF">Script dashboard</text>
-  <text x="640" y="312" font-size="12" fill="#91DAFF">Plugin Claude bằng tiếng Việt</text>
+<!-- Arrows -->
+<path d="M232 188H272M232 260H272M232 332H272M232 404H272M272 188V404" class="e"/>
+<path d="M272 196H384" class="e" marker-end="url(#arch-a)"/>
+<path d="M480 232V280" class="e" marker-end="url(#arch-a)"/>
+<path d="M852 232V280" class="e" marker-end="url(#arch-a)"/>
+<path d="M744 304H576" class="e" marker-end="url(#arch-a)"/>
+<path d="M576 344H744" class="e ed" marker-end="url(#arch-a)"/>
+<path d="M960 296H1048" class="e" marker-end="url(#arch-a)"/>
+<path d="M1048 344H960" class="e" marker-end="url(#arch-a)"/>
+<path d="M852 360V432" class="e" marker-end="url(#arch-a)"/>
+<path d="M744 468H576" class="e" marker-end="url(#arch-a)"/>
+<path d="M944 360V400H1132V432" class="e" marker-end="url(#arch-a)"/>
+<path d="M1132 504V536" class="e" marker-end="url(#arch-a)"/>
+<path d="M1132 600V704" class="e" marker-end="url(#arch-a)"/>
+<path d="M1048 488H1004V636H852V704" class="e" marker-end="url(#arch-a)"/>
 
-  <rect x="984" y="96" width="192" height="240" rx="8" fill="#F5FAFF" stroke="#C9D8EE" stroke-width="1"/>
-  <text x="1004" y="132" font-size="16" font-weight="700" fill="#0C1932">4 · Đầu ra</text>
-  <text x="1004" y="172" font-size="16" fill="#0C1932">Claude Code</text>
-  <text x="1004" y="204" font-size="16" fill="#0C1932">Claude Desktop</text>
-  <text x="1004" y="236" font-size="16" fill="#0C1932">claude.ai</text>
-  <text x="1004" y="268" font-size="16" fill="#0C1932">Dashboard HTML</text>
+<!-- Sources -->
+<rect x="56" y="160" width="176" height="56" rx="8" class="nd"/>
+<text x="144" y="184" class="t">Meta Ads</text>
+<text x="144" y="200" class="s">Marketing API</text>
+<rect x="56" y="232" width="176" height="56" rx="8" class="nd"/>
+<text x="144" y="256" class="t">TikTok Ads</text>
+<text x="144" y="272" class="s">API for Business</text>
+<rect x="56" y="304" width="176" height="56" rx="8" class="nd"/>
+<text x="144" y="328" class="t">TikTok Shop</text>
+<text x="144" y="344" class="s">Partner Center</text>
+<rect x="56" y="376" width="176" height="56" rx="8" class="nd"/>
+<text x="144" y="400" class="t">Shopee</text>
+<text x="144" y="416" class="s">Open Platform</text>
+<text x="56" y="464" class="n">TikTok organic goes through</text>
+<text x="56" y="480" class="n">server tiktok-organic-social;</text>
+<text x="56" y="496" class="n">the owner authorises it.</text>
 
-  <line x1="264" y1="216" x2="312" y2="216" stroke="#0C1932" stroke-width="1"/>
-  <polygon points="312,212 320,216 312,220" fill="#0C1932"/>
-  <line x1="560" y1="216" x2="608" y2="216" stroke="#0C1932" stroke-width="1"/>
-  <polygon points="608,212 616,216 608,220" fill="#0C1932"/>
-  <line x1="924" y1="216" x2="972" y2="216" stroke="#0C1932" stroke-width="1"/>
-  <polygon points="972,212 980,216 972,220" fill="#0C1932"/>
+<!-- Backend -->
+<rect x="384" y="160" width="192" height="72" rx="8" class="ndd"/>
+<text x="480" y="184" class="t">Connectors + sync</text>
+<text x="480" y="200" class="s">account owner's token</text>
+<text x="480" y="216" class="s">read-only access</text>
+<rect x="384" y="280" width="192" height="200" rx="8" class="ndd"/>
+<rect x="392" y="288" width="48" height="16" rx="2" class="tg"/>
+<text x="416" y="300" class="tag">MCP</text>
+<text x="480" y="356" class="t">server omnichannel</text>
+<text x="480" y="372" class="s">HTTP /mcp, your domain</text>
+<text x="480" y="388" class="s">data_freshness</text>
+<text x="480" y="404" class="s">channel_overview</text>
+<text x="480" y="420" class="s">tts_insights · meta_*</text>
+<text x="480" y="436" class="s">tiktok_ads_* · shopee_*</text>
+<text x="384" y="528" class="n">Not bundled with the plugin:</text>
+<text x="384" y="544" class="n">build or buy separately.</text>
+
+<!-- Plugin -->
+<rect x="744" y="160" width="216" height="72" rx="8" class="nde"/>
+<rect x="752" y="168" width="64" height="16" rx="2" class="tg tgE"/>
+<text x="784" y="180" class="tag tagE">ENTRY</text>
+<text x="852" y="204" class="t">User asks Claude</text>
+<text x="852" y="220" class="s">question or skill command</text>
+
+<rect x="744" y="280" width="216" height="80" rx="8" class="ndf"/>
+<text x="852" y="308" class="t tf">Channel analysis skills</text>
+<text x="852" y="324" class="s sf">weekly-overview · meta-weekly</text>
+<text x="852" y="340" class="s sf">Meta, TikTok, Shopee skills</text>
+
+<rect x="1048" y="264" width="168" height="104" rx="8" class="nd"/>
+<rect x="1056" y="272" width="64" height="16" rx="2" class="tg"/>
+<text x="1088" y="284" class="tag">AGENT</text>
+<text x="1132" y="308" class="t">3 channel agents</text>
+<text x="1132" y="324" class="s">meta-analyst</text>
+<text x="1132" y="340" class="s">tiktok-shop-agent</text>
+<text x="1132" y="356" class="s">tiktok-ads-agent</text>
+
+<rect x="744" y="432" width="216" height="72" rx="8" class="nd"/>
+<text x="852" y="456" class="t">Core skills</text>
+<text x="852" y="472" class="s">channel-data-rules</text>
+<text x="852" y="488" class="s">data-freshness</text>
+
+<rect x="1048" y="432" width="168" height="72" rx="8" class="nd"/>
+<text x="1132" y="464" class="t">present-results</text>
+<text x="1132" y="480" class="s">picks the format</text>
+
+<rect x="1048" y="536" width="168" height="64" rx="8" class="nd"/>
+<rect x="1056" y="544" width="72" height="16" rx="2" class="tg"/>
+<text x="1092" y="556" class="tag">SCRIPT</text>
+<text x="1132" y="580" class="t">dashboard.mjs</text>
+<text x="1132" y="596" class="s">JSON spec → HTML</text>
+
+<!-- Output -->
+<rect x="744" y="704" width="216" height="80" rx="8" class="nd"/>
+<text x="852" y="732" class="t">Answer + chart</text>
+<text x="852" y="748" class="s">artifact from plugin template</text>
+<text x="852" y="764" class="s">file link via data_export</text>
+<rect x="1048" y="704" width="168" height="80" rx="8" class="nd"/>
+<text x="1132" y="740" class="t">HTML dashboard</text>
+<text x="1132" y="756" class="s">reports/…html</text>
+
+<!-- Arrow labels -->
+<text x="320" y="188" class="lb m">PULLS DATA</text>
+<text x="488" y="260" class="lb">FEEDS</text>
+<text x="860" y="260" class="lb">TRIGGERS</text>
+<text x="656" y="296" class="lb m">CALLS TOOLS</text>
+<text x="656" y="336" class="lb m">RETURNS DATA</text>
+<text x="1004" y="288" class="lb m">DELEGATES</text>
+<text x="1004" y="336" class="lb m">FOLLOWS</text>
+<text x="860" y="400" class="lb">FOLLOWS</text>
+<text x="1044" y="392" class="lb m">PRESENTS VIA</text>
+<text x="656" y="444" class="lb m">CALLS</text>
+<text x="656" y="460" class="lb m"><tspan class="r">data_freshness</tspan></text>
+<text x="1140" y="524" class="lb">RUNS</text>
+<text x="1140" y="652" class="lb">WRITES FILE</text>
+<text x="928" y="656" class="lb m">BUILDS ARTIFACT</text>
+
+<!-- Legend -->
+<path d="M40 832H1240" stroke="#C9D8EE" stroke-width="1"/>
+<text x="40" y="860" class="rl">LEGEND</text>
+<rect x="160" y="844" width="24" height="16" rx="4" class="nde"/>
+<text x="192" y="856" class="lg">Entry point</text>
+<rect x="280" y="844" width="24" height="16" rx="4" class="ndf"/>
+<text x="312" y="856" class="lg">Focus</text>
+<rect x="372" y="844" width="24" height="16" rx="4" class="nd"/>
+<text x="404" y="856" class="lg">Component</text>
+<rect x="496" y="844" width="24" height="16" rx="4" class="ndd"/>
+<text x="528" y="856" class="lg">Self-hosted</text>
+<path d="M620 852H644" class="e" marker-end="url(#arch-a)"/>
+<text x="652" y="856" class="lg">Calls, delegates</text>
+<path d="M768 852H792" class="e ed" marker-end="url(#arch-a)"/>
+<text x="800" y="856" class="lg">Returns</text>
 </svg>

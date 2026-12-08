@@ -1,42 +1,169 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="540" viewBox="0 0 1200 540" role="img" aria-labelledby="map-title map-desc" font-family="Arial, Helvetica, sans-serif">
-  <title id="map-title">Bản đồ 16 skill của Omnichannel Control Tower</title>
-  <desc id="map-desc">Sáu nhóm công việc và các skill thuộc từng nhóm.</desc>
-  <rect width="1200" height="540" fill="#FFFFFF"/>
-  <text x="24" y="44" font-size="24" font-weight="700" fill="#0C1932">Bản đồ skill</text>
-  <rect x="24" y="72" width="1152" height="444" rx="8" fill="#F5FAFF" stroke="#2466DB" stroke-width="1"/>
-  <text x="40" y="104" font-size="16" font-weight="700" fill="#2466DB">Omnichannel Control Tower · 16 skill</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 912" width="1280" height="912" role="img" aria-labelledby="map-title map-desc">
+<title id="map-title">Map of the 16 skills and 3 agents</title>
+<desc id="map-desc">Six skill groups: connect (app-registration-setup points to tiktok-connect), data foundations (data-freshness, channel-data-rules, channel-analytics), Meta Ads, TikTok, Shopee and overview, presentation and output (present-results, kpi-dashboards, the dashboard.mjs script). Each agent follows its channel skill: meta-analyst follows meta-ads-expert, tiktok-shop-agent follows tiktok-shop-analyst, tiktok-ads-agent follows tiktok-ads-analyst. The channel analysis skills follow channel-data-rules and present via present-results. channel-analytics follows channel-data-rules and uses kpi-dashboards; kpi-dashboards builds HTML via present-results; present-results runs dashboard.mjs.</desc>
+<style>
+text{font-family:Arial,Helvetica,sans-serif}
+.eb{font-size:12px;font-weight:700;fill:#5B6B85;letter-spacing:1.6px}
+.h{font-size:20px;font-weight:700;fill:#0C1932}
+.rl{font-size:12px;font-weight:700;fill:#5B6B85;letter-spacing:1.6px}
+.end{text-anchor:end}
+.t{font-size:14px;font-weight:700;fill:#0C1932;text-anchor:middle}
+.s{font-size:12px;fill:#5B6B85;text-anchor:middle}
+.tf,.sf{fill:#FFFFFF}
+.tag{font-size:12px;font-weight:700;fill:#5B6B85;letter-spacing:0.8px;text-anchor:middle}
+.lb{font-size:12px;font-weight:700;fill:#0C1932;letter-spacing:0.4px}
+.m{text-anchor:middle}
+.n{font-size:12px;font-style:italic;fill:#5B6B85}
+.lg{font-size:12px;fill:#5B6B85}
+.rg{fill:#F5FAFF;stroke:#C9D8EE;stroke-width:1}
+.sg{fill:#FFFFFF;stroke:#C9D8EE;stroke-width:1}
+.nd{fill:#FFFFFF;stroke:#0C1932;stroke-width:1}
+.ndf{fill:#2466DB;stroke:#2466DB;stroke-width:1}
+.tg{fill:none;stroke:#5B6B85;stroke-width:1}
+.e{fill:none;stroke:#5B6B85;stroke-width:1.5}
+</style>
+<defs>
+<marker id="map-a" viewBox="0 0 10 8" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 4L0 8Z" fill="#5B6B85"/></marker>
+</defs>
+<rect width="1280" height="912" fill="#FFFFFF"/>
 
-  <rect x="40" y="124" width="360" height="160" rx="8" fill="#FFFFFF" stroke="#C9D8EE" stroke-width="1"/>
-  <text x="56" y="156" font-size="16" font-weight="700" fill="#0C1932">1 · Cấp quyền và kết nối kênh</text>
-  <rect x="56" y="180" width="8" height="8" fill="#2466DB"/><text x="76" y="188" font-size="14" fill="#0C1932">app-registration-setup</text>
-  <rect x="56" y="208" width="8" height="8" fill="#2466DB"/><text x="76" y="216" font-size="14" fill="#0C1932">tiktok-connect</text>
+<text x="40" y="44" class="eb">SKILL MAP · 16 SKILLS, 3 AGENTS</text>
+<text x="40" y="76" class="h">Which skill relies on which</text>
 
-  <rect x="416" y="124" width="360" height="160" rx="8" fill="#FFFFFF" stroke="#C9D8EE" stroke-width="1"/>
-  <text x="432" y="156" font-size="16" font-weight="700" fill="#0C1932">2 · Dữ liệu, quy tắc số, nguyên nhân</text>
-  <rect x="432" y="180" width="8" height="8" fill="#2466DB"/><text x="452" y="188" font-size="14" fill="#0C1932">data-freshness</text>
-  <rect x="432" y="208" width="8" height="8" fill="#2466DB"/><text x="452" y="216" font-size="14" fill="#0C1932">channel-data-rules</text>
-  <rect x="432" y="236" width="8" height="8" fill="#2466DB"/><text x="452" y="244" font-size="14" fill="#0C1932">channel-analytics</text>
+<!-- Zones -->
+<rect x="296" y="104" width="944" height="112" rx="12" class="rg"/>
+<text x="320" y="128" class="rl">AGENTS</text>
+<rect x="40" y="256" width="224" height="312" rx="12" class="rg"/>
+<text x="64" y="280" class="rl">CONNECT</text>
+<rect x="296" y="256" width="944" height="312" rx="12" class="rg"/>
+<text x="1216" y="280" class="rl end">CHANNEL ANALYSIS</text>
+<rect x="312" y="296" width="216" height="256" rx="8" class="sg"/>
+<text x="328" y="320" class="rl">META ADS</text>
+<rect x="544" y="296" width="448" height="256" rx="8" class="sg"/>
+<text x="560" y="320" class="rl">TIKTOK</text>
+<rect x="1008" y="296" width="216" height="256" rx="8" class="sg"/>
+<text x="1024" y="320" class="rl">SHOPEE · OVERVIEW</text>
+<rect x="296" y="608" width="368" height="224" rx="12" class="rg"/>
+<text x="320" y="632" class="rl">DATA FOUNDATIONS</text>
+<rect x="728" y="608" width="512" height="224" rx="12" class="rg"/>
+<text x="752" y="632" class="rl">PRESENTATION · OUTPUT</text>
 
-  <rect x="792" y="124" width="360" height="160" rx="8" fill="#FFFFFF" stroke="#C9D8EE" stroke-width="1"/>
-  <text x="808" y="156" font-size="16" font-weight="700" fill="#0C1932">3 · Meta Ads và báo cáo tuần</text>
-  <rect x="808" y="180" width="8" height="8" fill="#2466DB"/><text x="828" y="188" font-size="14" fill="#0C1932">meta-ads-expert</text>
-  <rect x="808" y="208" width="8" height="8" fill="#2466DB"/><text x="828" y="216" font-size="14" fill="#0C1932">meta-ads-audit</text>
-  <rect x="808" y="236" width="8" height="8" fill="#2466DB"/><text x="828" y="244" font-size="14" fill="#0C1932">meta-weekly</text>
+<!-- Arrows -->
+<path d="M420 200V336" class="e" marker-end="url(#map-a)"/>
+<path d="M660 200V336" class="e" marker-end="url(#map-a)"/>
+<path d="M876 200V336" class="e" marker-end="url(#map-a)"/>
+<path d="M152 392V448" class="e" marker-end="url(#map-a)"/>
+<path d="M568 568V656" class="e" marker-end="url(#map-a)"/>
+<path d="M568 760V712" class="e" marker-end="url(#map-a)"/>
+<path d="M1128 568V656" class="e" marker-end="url(#map-a)"/>
+<path d="M1128 712V760" class="e" marker-end="url(#map-a)"/>
+<path d="M840 760V684H1032" class="e" marker-end="url(#map-a)"/>
+<path d="M648 788H752" class="e" marker-end="url(#map-a)"/>
 
-  <rect x="40" y="300" width="360" height="192" rx="8" fill="#FFFFFF" stroke="#C9D8EE" stroke-width="1"/>
-  <text x="56" y="332" font-size="16" font-weight="700" fill="#0C1932">4 · TikTok Shop, Ads và nội dung</text>
-  <rect x="56" y="356" width="8" height="8" fill="#2466DB"/><text x="76" y="364" font-size="14" fill="#0C1932">tiktok-shop-analyst</text>
-  <rect x="56" y="384" width="8" height="8" fill="#2466DB"/><text x="76" y="392" font-size="14" fill="#0C1932">tiktok-ads-analyst</text>
-  <rect x="56" y="412" width="8" height="8" fill="#2466DB"/><text x="76" y="420" font-size="14" fill="#0C1932">tiktok-ads-audit</text>
-  <rect x="56" y="440" width="8" height="8" fill="#2466DB"/><text x="76" y="448" font-size="14" fill="#0C1932">tiktok-channel-insights</text>
+<!-- Agents -->
+<rect x="328" y="144" width="184" height="56" rx="8" class="nd"/>
+<text x="420" y="168" class="t">meta-analyst</text>
+<text x="420" y="184" class="s">Meta Ads</text>
+<rect x="560" y="144" width="200" height="56" rx="8" class="nd"/>
+<text x="660" y="168" class="t">tiktok-shop-agent</text>
+<text x="660" y="184" class="s">TikTok Shop</text>
+<rect x="776" y="144" width="200" height="56" rx="8" class="nd"/>
+<text x="876" y="168" class="t">tiktok-ads-agent</text>
+<text x="876" y="184" class="s">TikTok Ads</text>
+<text x="1000" y="160" class="n">Agents take multi-step questions,</text>
+<text x="1000" y="176" class="n">follow their channel skill and</text>
+<text x="1000" y="192" class="n">channel-data-rules.</text>
 
-  <rect x="416" y="300" width="360" height="192" rx="8" fill="#FFFFFF" stroke="#C9D8EE" stroke-width="1"/>
-  <text x="432" y="332" font-size="16" font-weight="700" fill="#0C1932">5 · Shopee và liên kênh</text>
-  <rect x="432" y="356" width="8" height="8" fill="#2466DB"/><text x="452" y="364" font-size="14" fill="#0C1932">shopee-analyst</text>
-  <rect x="432" y="384" width="8" height="8" fill="#2466DB"/><text x="452" y="392" font-size="14" fill="#0C1932">weekly-overview</text>
+<!-- Connect -->
+<rect x="56" y="336" width="192" height="56" rx="8" class="nd"/>
+<text x="152" y="360" class="t">app-registration-setup</text>
+<text x="152" y="376" class="s">Meta · TikTok · Shopee</text>
+<rect x="56" y="448" width="192" height="56" rx="8" class="nd"/>
+<text x="152" y="472" class="t">tiktok-connect</text>
+<text x="152" y="488" class="s">tiktok-organic-social</text>
 
-  <rect x="792" y="300" width="360" height="192" rx="8" fill="#FFFFFF" stroke="#C9D8EE" stroke-width="1"/>
-  <text x="808" y="332" font-size="16" font-weight="700" fill="#0C1932">6 · KPI và trình bày kết quả</text>
-  <rect x="808" y="356" width="8" height="8" fill="#2466DB"/><text x="828" y="364" font-size="14" fill="#0C1932">kpi-dashboards</text>
-  <rect x="808" y="384" width="8" height="8" fill="#2466DB"/><text x="828" y="392" font-size="14" fill="#0C1932">present-results</text>
+<!-- Meta -->
+<rect x="328" y="336" width="184" height="56" rx="8" class="nd"/>
+<text x="420" y="360" class="t">meta-ads-expert</text>
+<text x="420" y="376" class="s">Meta Ads analysis</text>
+<rect x="328" y="408" width="184" height="56" rx="8" class="nd"/>
+<text x="420" y="432" class="t">meta-ads-audit</text>
+<text x="420" y="448" class="s">may use meta-analyst</text>
+<rect x="328" y="480" width="184" height="56" rx="8" class="nd"/>
+<text x="420" y="504" class="t">meta-weekly</text>
+<text x="420" y="520" class="s">delegates to meta-analyst</text>
+
+<!-- TikTok -->
+<rect x="560" y="336" width="200" height="56" rx="8" class="nd"/>
+<text x="660" y="360" class="t">tiktok-shop-analyst</text>
+<text x="660" y="376" class="s">orders, sources, products</text>
+<rect x="776" y="336" width="200" height="56" rx="8" class="nd"/>
+<text x="876" y="360" class="t">tiktok-ads-analyst</text>
+<text x="876" y="376" class="s">regular ads, GMV Max</text>
+<rect x="560" y="408" width="200" height="56" rx="8" class="nd"/>
+<text x="660" y="432" class="t">tiktok-channel-insights</text>
+<text x="660" y="448" class="s">Tiktoday data</text>
+<rect x="776" y="408" width="200" height="56" rx="8" class="nd"/>
+<text x="876" y="432" class="t">tiktok-ads-audit</text>
+<text x="876" y="448" class="s">may use tiktok-ads-agent</text>
+
+<!-- Shopee, overview -->
+<rect x="1024" y="336" width="184" height="56" rx="8" class="nd"/>
+<text x="1116" y="360" class="t">shopee-analyst</text>
+<text x="1116" y="376" class="s">orders, payouts, Shopee Ads</text>
+<rect x="1024" y="408" width="184" height="56" rx="8" class="nd"/>
+<text x="1116" y="432" class="t">weekly-overview</text>
+<text x="1116" y="448" class="s">cross-channel overview</text>
+
+<!-- Data foundations -->
+<rect x="312" y="656" width="160" height="56" rx="8" class="nd"/>
+<text x="392" y="680" class="t">data-freshness</text>
+<text x="392" y="696" class="s">typed command</text>
+<rect x="488" y="656" width="160" height="56" rx="8" class="ndf"/>
+<text x="568" y="680" class="t tf">channel-data-rules</text>
+<text x="568" y="696" class="s sf">freshness · GMV names</text>
+<rect x="488" y="760" width="160" height="56" rx="8" class="nd"/>
+<text x="568" y="784" class="t">channel-analytics</text>
+<text x="568" y="800" class="s">analysis workflow</text>
+<text x="312" y="752" class="n">Wraps the same</text>
+<text x="312" y="768" class="n">data_freshness tool</text>
+<text x="312" y="784" class="n">the skills call to</text>
+<text x="312" y="800" class="n">fix the dates.</text>
+
+<!-- Presentation -->
+<rect x="1032" y="656" width="192" height="56" rx="8" class="ndf"/>
+<text x="1128" y="680" class="t tf">present-results</text>
+<text x="1128" y="696" class="s sf">picks the format</text>
+<rect x="752" y="760" width="176" height="56" rx="8" class="nd"/>
+<text x="840" y="784" class="t">kpi-dashboards</text>
+<text x="840" y="800" class="s">KPI picks, 6 dashboards</text>
+<rect x="1032" y="760" width="192" height="64" rx="8" class="nd"/>
+<rect x="1040" y="768" width="72" height="16" rx="2" class="tg"/>
+<text x="1076" y="780" class="tag">SCRIPT</text>
+<text x="1128" y="800" class="t">dashboard.mjs</text>
+<text x="1128" y="816" class="s">JSON spec → HTML</text>
+
+<!-- Arrow labels -->
+<text x="428" y="240" class="lb">FOLLOWS</text>
+<text x="668" y="240" class="lb">FOLLOWS</text>
+<text x="884" y="240" class="lb">FOLLOWS</text>
+<text x="160" y="424" class="lb">POINTS TO</text>
+<text x="576" y="592" class="lb">FOLLOWS</text>
+<text x="576" y="740" class="lb">FOLLOWS</text>
+<text x="1120" y="592" class="lb end">PRESENTS VIA</text>
+<text x="1136" y="740" class="lb">RUNS</text>
+<text x="936" y="676" class="lb m">BUILDS HTML VIA</text>
+<text x="696" y="780" class="lb m">USES</text>
+
+<!-- Legend -->
+<path d="M40 864H1240" stroke="#C9D8EE" stroke-width="1"/>
+<text x="40" y="892" class="rl">LEGEND</text>
+<rect x="160" y="876" width="24" height="16" rx="4" class="rg"/>
+<text x="192" y="888" class="lg">Skill group</text>
+<rect x="284" y="876" width="24" height="16" rx="4" class="ndf"/>
+<text x="316" y="888" class="lg">Focus skill</text>
+<rect x="404" y="876" width="24" height="16" rx="4" class="nd"/>
+<text x="436" y="888" class="lg">Skill, agent, script</text>
+<path d="M572 884H596" class="e" marker-end="url(#map-a)"/>
+<text x="604" y="888" class="lg">Relation stated in SKILL.md or an agent file</text>
 </svg>
