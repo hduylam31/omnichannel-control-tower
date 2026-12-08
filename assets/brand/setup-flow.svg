@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 864" width="1280" height="864" role="img" aria-labelledby="setup-title setup-desc">
+<title id="setup-title">Omnichannel Control Tower setup flow</title>
+<desc id="setup-desc">Register the Meta, TikTok and Shopee apps and request read-only scopes. If the portal has not approved access, flag which source cannot be read and resubmit. Once approved, the account owner authorises the app, the backend stores the token with the secret kept on the server, then checks shops, advertisers and token handling before connecting the plugin. In Claude Code: edit .mcp.json, open /mcp to authenticate, run data-freshness. If the data is not fresh enough, report the next steps, fix and run again; otherwise use weekly-overview and the analysis skills.</desc>
+<style>
+text{font-family:Arial,Helvetica,sans-serif}
+.eb{font-size:12px;font-weight:700;fill:#5B6B85;letter-spacing:1.6px}
+.h{font-size:20px;font-weight:700;fill:#0C1932}
+.rl{font-size:12px;font-weight:700;fill:#5B6B85;letter-spacing:1.6px}
+.end{text-anchor:end}
+.t{font-size:14px;font-weight:700;fill:#0C1932;text-anchor:middle}
+.dt{font-size:13px;font-weight:700;fill:#0C1932;text-anchor:middle}
+.s{font-size:12px;fill:#5B6B85;text-anchor:middle}
+.tf,.sf{fill:#FFFFFF}
+.tag{font-size:12px;font-weight:700;fill:#5B6B85;letter-spacing:0.8px;text-anchor:middle}
+.tagE{fill:#2466DB}
+.lb{font-size:12px;font-weight:700;fill:#0C1932;letter-spacing:0.4px}
+.m{text-anchor:middle}
+.lg{font-size:12px;fill:#5B6B85}
+.rg{fill:#F5FAFF;stroke:#C9D8EE;stroke-width:1}
+.nd{fill:#FFFFFF;stroke:#0C1932;stroke-width:1}
+.ndf{fill:#2466DB;stroke:#2466DB;stroke-width:1}
+.nde{fill:#FFFFFF;stroke:#2466DB;stroke-width:2}
+.tg{fill:none;stroke:#5B6B85;stroke-width:1}
+.tgE{stroke:#2466DB}
+.e{fill:none;stroke:#5B6B85;stroke-width:1.5}
+.ed{stroke-dasharray:6 4}
+</style>
+<defs>
+<marker id="setup-a" viewBox="0 0 10 8" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 4L0 8Z" fill="#5B6B85"/></marker>
+</defs>
+<rect width="1280" height="864" fill="#FFFFFF"/>
+
+<text x="40" y="44" class="eb">FLOWCHART · SETUP</text>
+<text x="40" y="76" class="h">From app registration to the first question</text>
+
+<!-- Zones -->
+<rect x="40" y="112" width="1200" height="304" rx="12" class="rg"/>
+<text x="64" y="136" class="rl">GRANT ACCESS TO DATA SOURCES</text>
+<rect x="40" y="480" width="1200" height="304" rx="12" class="rg"/>
+<text x="1216" y="504" class="rl end">CONNECT THE PLUGIN IN CLAUDE CODE</text>
+
+<!-- Arrows -->
+<path d="M224 204H328" class="e" marker-end="url(#setup-a)"/>
+<path d="M496 204H584" class="e" marker-end="url(#setup-a)"/>
+<path d="M656 256V296" class="e" marker-end="url(#setup-a)"/>
+<path d="M572 332H412V240" class="e ed" marker-end="url(#setup-a)"/>
+<path d="M728 204H808" class="e" marker-end="url(#setup-a)"/>
+<path d="M984 204H1064" class="e" marker-end="url(#setup-a)"/>
+<path d="M1144 240V448H144V544" class="e" marker-end="url(#setup-a)"/>
+<path d="M224 580H320" class="e" marker-end="url(#setup-a)"/>
+<path d="M488 580H584" class="e" marker-end="url(#setup-a)"/>
+<path d="M752 580H848" class="e" marker-end="url(#setup-a)"/>
+<path d="M992 580H1064" class="e" marker-end="url(#setup-a)"/>
+<path d="M920 632V672" class="e" marker-end="url(#setup-a)"/>
+<path d="M828 716H668V616" class="e ed" marker-end="url(#setup-a)"/>
+
+<!-- Row 1: access -->
+<rect x="64" y="168" width="160" height="72" rx="8" class="nde"/>
+<rect x="72" y="176" width="64" height="16" rx="2" class="tg tgE"/>
+<text x="104" y="188" class="tag tagE">ENTRY</text>
+<text x="144" y="212" class="t">Register apps</text>
+<text x="144" y="228" class="s">Meta · TikTok · Shopee</text>
+
+<rect x="328" y="168" width="168" height="72" rx="8" class="nd"/>
+<text x="412" y="192" class="t">Request read-only</text>
+<text x="412" y="208" class="s">ads_read, Order, reports</text>
+<text x="412" y="224" class="s">submit for app review</text>
+
+<polygon points="584,204 656,152 728,204 656,256" fill="#FFFFFF" stroke="#0C1932" stroke-width="1"/>
+<text x="656" y="200" class="dt">Access</text>
+<text x="656" y="216" class="dt">approved?</text>
+
+<rect x="572" y="296" width="168" height="72" rx="8" class="nd"/>
+<text x="656" y="328" class="t">Flag unread source</text>
+<text x="656" y="344" class="s">name channel and scope</text>
+
+<rect x="808" y="168" width="176" height="72" rx="8" class="nd"/>
+<rect x="816" y="176" width="88" height="16" rx="2" class="tg"/>
+<text x="860" y="188" class="tag">BACKEND</text>
+<text x="896" y="212" class="t">Authorise, store token</text>
+<text x="896" y="228" class="s">secret stays on server</text>
+
+<rect x="1064" y="168" width="160" height="72" rx="8" class="nd"/>
+<text x="1144" y="192" class="t">Pre-connect check</text>
+<text x="1144" y="208" class="s">shops, advertisers match</text>
+<text x="1144" y="224" class="s">token expiry, revocation</text>
+
+<!-- Row 2: plugin -->
+<rect x="64" y="544" width="160" height="72" rx="8" class="nd"/>
+<text x="144" y="568" class="t">Edit .mcp.json</text>
+<text x="144" y="584" class="s">set backend domain</text>
+<text x="144" y="600" class="s">keep server omnichannel</text>
+
+<rect x="320" y="544" width="168" height="72" rx="8" class="nd"/>
+<text x="404" y="568" class="t">Open /mcp, sign in</text>
+<text x="404" y="584" class="s">claude --plugin-dir</text>
+<text x="404" y="600" class="s">Authenticate per server</text>
+
+<rect x="584" y="544" width="168" height="72" rx="8" class="nd"/>
+<text x="668" y="568" class="t">Run data-freshness</text>
+<text x="668" y="584" class="s">latest date with data</text>
+<text x="668" y="600" class="s">sync job status</text>
+
+<polygon points="848,580 920,528 992,580 920,632" fill="#FFFFFF" stroke="#0C1932" stroke-width="1"/>
+<text x="920" y="576" class="dt">Fresh enough</text>
+<text x="920" y="592" class="dt">to analyse?</text>
+
+<rect x="1064" y="544" width="160" height="72" rx="8" class="ndf"/>
+<text x="1144" y="568" class="t tf">Use skills</text>
+<text x="1144" y="584" class="s sf">weekly-overview</text>
+<text x="1144" y="600" class="s sf">and analysis skills</text>
+
+<rect x="828" y="672" width="184" height="88" rx="8" class="nd"/>
+<text x="920" y="696" class="t">Report next steps</text>
+<text x="920" y="712" class="s">job skipped: missing key</text>
+<text x="920" y="728" class="s">DevOps or the channel</text>
+<text x="920" y="744" class="s">account owner fixes it</text>
+
+<!-- Arrow labels -->
+<text x="276" y="196" class="lb m">CHOOSES</text>
+<text x="540" y="196" class="lb m">SUBMITS</text>
+<text x="664" y="280" class="lb">NO</text>
+<text x="492" y="324" class="lb m">RESUBMITS</text>
+<text x="768" y="196" class="lb m">YES</text>
+<text x="1024" y="196" class="lb m">CHECKS</text>
+<text x="640" y="440" class="lb m">TOKEN READY</text>
+<text x="272" y="572" class="lb m">STARTS</text>
+<text x="536" y="572" class="lb m">RUNS</text>
+<text x="800" y="572" class="lb m">READS</text>
+<text x="1028" y="572" class="lb m">YES</text>
+<text x="928" y="656" class="lb">NO</text>
+<text x="748" y="708" class="lb m">FIX, RUN AGAIN</text>
+
+<!-- Legend -->
+<path d="M40 816H1240" stroke="#C9D8EE" stroke-width="1"/>
+<text x="40" y="844" class="rl">LEGEND</text>
+<rect x="160" y="828" width="24" height="16" rx="4" class="nde"/>
+<text x="192" y="840" class="lg">Start</text>
+<rect x="248" y="828" width="24" height="16" rx="4" class="ndf"/>
+<text x="280" y="840" class="lg">Result</text>
+<rect x="344" y="828" width="24" height="16" rx="4" class="nd"/>
+<text x="376" y="840" class="lg">Step</text>
+<polygon points="432,836 444,828 456,836 444,844" fill="#FFFFFF" stroke="#0C1932" stroke-width="1"/>
+<text x="464" y="840" class="lg">Decision</text>
+<path d="M540 836H564" class="e" marker-end="url(#setup-a)"/>
+<text x="572" y="840" class="lg">Next</text>
+<path d="M628 836H652" class="e ed" marker-end="url(#setup-a)"/>
+<text x="660" y="840" class="lg">Loop back</text>
+</svg>

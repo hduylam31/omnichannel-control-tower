@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 1232" width="1280" height="1232" role="img" aria-labelledby="seq-title seq-desc">
+<title id="seq-title">Answering one question with weekly-overview</title>
+<desc id="seq-desc">The user types /weekly-overview. Claude loads the weekly-overview skill, which follows channel-data-rules. Step 1 calls the data_freshness tool on the omnichannel server; the backend returns the latest dates with complete data and the skill sets the date range. Steps 2 to 4 call channel_overview, tts_insights and meta_measurement_check; the backend returns the data with warnings. The skill checks the numbers against channel-data-rules, presents them via present-results as an analysis with charts, returns the report to the user, then asks for a rating if a tool result carried a csat block.</desc>
+<style>
+text{font-family:Arial,Helvetica,sans-serif}
+.eb{font-size:12px;font-weight:700;fill:#5B6B85;letter-spacing:1.6px}
+.h{font-size:20px;font-weight:700;fill:#0C1932}
+.rl{font-size:12px;font-weight:700;fill:#5B6B85;letter-spacing:1.6px}
+.t{font-size:14px;font-weight:700;fill:#0C1932;text-anchor:middle}
+.s{font-size:12px;fill:#5B6B85;text-anchor:middle}
+.tf,.sf{fill:#FFFFFF}
+.tag{font-size:12px;font-weight:700;fill:#2466DB;letter-spacing:0.8px;text-anchor:middle}
+.lb{font-size:12px;font-weight:700;fill:#0C1932;letter-spacing:0.4px}
+.r{font-weight:400;letter-spacing:0}
+.ph{font-size:12px;font-weight:700;fill:#5B6B85;letter-spacing:0.4px}
+.m{text-anchor:middle}
+.lg{font-size:12px;fill:#5B6B85}
+.nt{font-size:12px;fill:#5B6B85}
+.rg{fill:#F5FAFF;stroke:#C9D8EE;stroke-width:1}
+.nd{fill:#FFFFFF;stroke:#0C1932;stroke-width:1}
+.ndf{fill:#2466DB;stroke:#2466DB;stroke-width:1}
+.nde{fill:#FFFFFF;stroke:#2466DB;stroke-width:2}
+.ndd{fill:#FFFFFF;stroke:#5B6B85;stroke-width:1;stroke-dasharray:6 4}
+.ll{fill:none;stroke:#C9D8EE;stroke-width:1.5;stroke-dasharray:4 4}
+.sep{stroke:#C9D8EE;stroke-width:1}
+.e{fill:none;stroke:#5B6B85;stroke-width:1.5}
+.ea{stroke:#2466DB}
+.ed{stroke-dasharray:6 4}
+</style>
+<defs>
+<marker id="seq-a" viewBox="0 0 10 8" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 4L0 8Z" fill="#5B6B85"/></marker>
+<marker id="seq-aa" viewBox="0 0 10 8" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 4L0 8Z" fill="#2466DB"/></marker>
+</defs>
+<rect width="1280" height="1232" fill="#FFFFFF"/>
+
+<text x="40" y="44" class="eb">SEQUENCE · /weekly-overview COMMAND</text>
+<text x="40" y="76" class="h">One question goes through a skill and MCP tools and comes back as a report</text>
+
+<!-- Lifelines -->
+<path d="M88 184V1080M248 184V1080M408 184V1080M608 184V1080M784 184V1080M960 184V1080M1136 184V1080" class="ll"/>
+
+<!-- Phases -->
+<path d="M40 208H1240M40 368H1240M40 616H1240M40 896H1240" class="sep"/>
+<text x="96" y="228" class="ph">START</text>
+<text x="96" y="388" class="ph">STEP 1 · FIX DATES</text>
+<text x="96" y="636" class="ph">STEPS 2–4 · FETCH</text>
+<text x="96" y="916" class="ph">CHECK, PRESENT</text>
+
+<!-- Activation bar of weekly-overview -->
+<rect x="404" y="284" width="8" height="716" fill="#91DAFF" stroke="#2466DB" stroke-width="1"/>
+
+<!-- Participants -->
+<rect x="12" y="112" width="152" height="72" rx="8" class="nde"/>
+<rect x="20" y="120" width="64" height="16" rx="2" fill="none" stroke="#2466DB" stroke-width="1"/>
+<text x="52" y="132" class="tag">ENTRY</text>
+<text x="88" y="156" class="t">User</text>
+<text x="88" y="172" class="s">types a command</text>
+
+<rect x="172" y="112" width="152" height="72" rx="8" class="nd"/>
+<text x="248" y="144" class="t">Claude</text>
+<text x="248" y="160" class="s">Claude Code</text>
+
+<rect x="332" y="112" width="152" height="72" rx="8" class="ndf"/>
+<text x="408" y="144" class="t tf">weekly-overview</text>
+<text x="408" y="160" class="s sf">skill · command</text>
+
+<rect x="532" y="112" width="152" height="72" rx="8" class="nd"/>
+<text x="608" y="144" class="t">channel-data-rules</text>
+<text x="608" y="160" class="s">data rules</text>
+
+<rect x="708" y="112" width="152" height="72" rx="8" class="nd"/>
+<text x="784" y="144" class="t">present-results</text>
+<text x="784" y="160" class="s">presentation</text>
+
+<rect x="884" y="112" width="152" height="72" rx="8" class="nd"/>
+<text x="960" y="144" class="t">server omnichannel</text>
+<text x="960" y="160" class="s">MCP tools</text>
+
+<rect x="1060" y="112" width="152" height="72" rx="8" class="ndd"/>
+<text x="1136" y="144" class="t">Data backend</text>
+<text x="1136" y="160" class="s">self-hosted</text>
+
+<!-- Messages -->
+<path d="M88 256H248" class="e" marker-end="url(#seq-a)"/>
+<text x="168" y="248" class="lb m"><tspan class="r">/weekly-overview 7d</tspan></text>
+<path d="M248 296H404" class="e" marker-end="url(#seq-a)"/>
+<text x="328" y="288" class="lb m">LOADS SKILL</text>
+<path d="M412 336H608" class="e" marker-end="url(#seq-a)"/>
+<text x="508" y="328" class="lb m">FOLLOWS RULES</text>
+
+<path d="M412 416H960" class="e" marker-end="url(#seq-a)"/>
+<text x="508" y="408" class="lb m">CALLS <tspan class="r">data_freshness</tspan></text>
+<path d="M960 456H1136" class="e" marker-end="url(#seq-a)"/>
+<text x="1048" y="448" class="lb m">READS DATES</text>
+<path d="M1136 496H960" class="e ed" marker-end="url(#seq-a)"/>
+<text x="1048" y="488" class="lb m">RETURNS <tspan class="r">data_through</tspan></text>
+<path d="M960 536H412" class="e ed" marker-end="url(#seq-a)"/>
+<text x="872" y="528" class="lb m">RETURNS RANGE</text>
+<path d="M412 568H440V584H412" class="e" marker-end="url(#seq-a)"/>
+<text x="448" y="584" class="lb">SETS <tspan class="r">from / to</tspan></text>
+
+<path d="M412 664H960" class="e" marker-end="url(#seq-a)"/>
+<text x="508" y="656" class="lb m">CALLS <tspan class="r">channel_overview</tspan></text>
+<path d="M412 704H960" class="e" marker-end="url(#seq-a)"/>
+<text x="508" y="696" class="lb m">CALLS <tspan class="r">tts_insights</tspan></text>
+<path d="M412 744H960" class="e" marker-end="url(#seq-a)"/>
+<text x="508" y="736" class="lb m">CALLS <tspan class="r">meta_measurement_check</tspan></text>
+<path d="M960 784H1136" class="e" marker-end="url(#seq-a)"/>
+<text x="1048" y="776" class="lb m">READS DATA</text>
+<path d="M1136 824H960" class="e ed" marker-end="url(#seq-a)"/>
+<text x="1048" y="816" class="lb m">RETURNS ROWS</text>
+<path d="M960 864H412" class="e ed" marker-end="url(#seq-a)"/>
+<text x="508" y="856" class="lb m">RETURNS <tspan class="r">+ warnings + chart</tspan></text>
+
+<path d="M412 944H608" class="e" marker-end="url(#seq-a)"/>
+<text x="508" y="936" class="lb m">CHECKS <tspan class="r">GMV names, dates</tspan></text>
+<path d="M412 984H784" class="e" marker-end="url(#seq-a)"/>
+<text x="696" y="976" class="lb m">ANALYSIS + CHARTS</text>
+<path d="M784 1024H88" class="e ea ed" marker-end="url(#seq-aa)"/>
+<text x="328" y="1016" class="lb m">RETURNS REPORT</text>
+<path d="M248 1064H88" class="e" marker-end="url(#seq-a)"/>
+<text x="168" y="1056" class="lb m">ASKS RATING <tspan class="r">(csat)</tspan></text>
+
+<!-- Note -->
+<rect x="40" y="1104" width="1200" height="56" rx="8" class="rg"/>
+<text x="60" y="1124" class="rl">THE REPORT CONTAINS</text>
+<text x="60" y="1144" class="nt">3 key points with numbers · TikTok Shop table (gmv_orders, gmv_analytics, orders) · 3–5 findings with charts from tts_insights · Meta table (spend, ROAS) · data limits</text>
+
+<!-- Legend -->
+<path d="M40 1184H1240" class="sep"/>
+<text x="40" y="1212" class="rl">LEGEND</text>
+<rect x="160" y="1196" width="24" height="16" rx="4" class="nde"/>
+<text x="192" y="1208" class="lg">Entry point</text>
+<rect x="280" y="1196" width="24" height="16" rx="4" class="ndf"/>
+<text x="312" y="1208" class="lg">Running skill</text>
+<rect x="412" y="1196" width="24" height="16" rx="4" class="ndd"/>
+<text x="444" y="1208" class="lg">Self-hosted</text>
+<path d="M536 1204H560" class="e" marker-end="url(#seq-a)"/>
+<text x="568" y="1208" class="lg">Calls</text>
+<path d="M628 1204H652" class="e ed" marker-end="url(#seq-a)"/>
+<text x="660" y="1208" class="lg">Returns</text>
+<rect x="732" y="1196" width="8" height="16" fill="#91DAFF" stroke="#2466DB" stroke-width="1"/>
+<text x="748" y="1208" class="lg">Skill active</text>
+</svg>
